@@ -357,6 +357,21 @@ header h1{font-size:25px;flex:1 1 160px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
 </div></section>
 </main>
 
+<style>
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(40,25,20,.55);animation:fade .25s}
+.mcard{background:var(--card);border:4px solid var(--mint);border-radius:28px;padding:22px 20px;width:min(440px,100%);display:grid;gap:12px;justify-items:center;text-align:center;animation:popin .4s cubic-bezier(.3,1.4,.5,1)}
+.mcard .face{width:120px}
+.mcard h3{font-size:30px;color:var(--pink)}
+.mcard p{margin:0;font-size:18px}
+.mcard p b{color:var(--pink);font-family:Jua;font-weight:400;font-size:21px}
+.mcard .btn{font-size:22px;padding:12px 26px;width:100%}
+@keyframes popin{from{transform:scale(.6);opacity:0}}
+@keyframes fade{from{opacity:0}}
+</style>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mcard"><div class="face" id="mFace"></div><h3 id="mTitle"></h3><p id="mText"></p><button class="btn" id="mGo" type="button"></button><button class="skip" id="mStay" type="button"></button></div>
+</div>
+
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -750,6 +765,7 @@ function endOrder(){
   const rows=O.log.map((l,i)=>`<div class="rrow"><span>${i+1}</span><span>${SP[l.sp].name} · ${l.rev?`${l.n*l.n}개→한 변`:`한 변 ${l.n}칸`}</span><span style="color:#f5b400">${'★'.repeat(l.st)||'<span class="x">취소</span>'}</span><span class="m">${l.pay?l.pay.toLocaleString()+'원':'-'}</span></div>`).join('');
   r.innerHTML=`<div style="display:grid;gap:16px;justify-items:center"><div class="receipt"><h3>${(S.name||'피타고라스 타일 공방').replace(/[<>&]/g,'')}</h3><p class="meta">${S.day}일차 영업 영수증 · 손님 ${TOTAL}명</p>${rows}<div class="rsum"><span>합계</span><span>${O.earned.toLocaleString()}원</span></div><div class="rrow" style="border:0"><span></span><span>오늘의 별점</span><span style="color:#f5b400">★ ${avg}</span><span class="m">${O.right}/${TOTAL} 성공</span></div></div>${goalText()?`<p style="margin:0;text-align:center">${goalText()}</p>`:''}<p style="margin:0;text-align:center;color:var(--soft)">다음 날은 1² ~ ${S.day+1<=1?10:S.day+1===2?15:20}²까지 손님이 와요.</p><div class="row" style="justify-content:center"><button class="btn" id="again">다음 날 영업</button><button class="btn ghost" data-go="home">가게로</button></div></div>`;
   S.day++;save();hud();beep('fever');
+  const fin=S.day-1;if(fin>=3)setTimeout(()=>nudge(fin),900);
   $('#again').onclick=()=>{beep('key');startOrder()};
 }
 
@@ -970,7 +986,7 @@ function gRender(){
     $('#gText').innerHTML=`축하해, 사장님! 옛날 그리스의 수학자 <b>피타고라스</b>도 이 비밀을 알고 있었대. 그래서 이 규칙을 <b>피타고라스 정리</b>라고 불러.`;
     $('#gFig').innerHTML=`<div class="secret"><span class="jua" style="font-size:20px">피타고라스 비법서</span><div class="eq">A + B = C</div><p>직각삼각형에서 직각을 낀 두 변 위 정사각형의 넓이를 더하면, 빗변 위 정사각형의 넓이와 같다.</p><div class="eq" style="font-size:clamp(28px,6vw,44px)">a² + b² = c²</div><p style="font-size:15px">a, b: 직각을 낀 두 변의 길이 · c: 가장 긴 변(빗변)의 길이</p></div>`;
     $('#gFig').hidden=false;
-    if(!S.garden.found){S.garden.found=true;save();nx.innerHTML=`<button class="btn" id="gDone">비법 발견 보상 +800원</button>`;$('#gDone').onclick=()=>{addMoney(800,$('#gDone'));save();$('#gDone').disabled=true;setTimeout(()=>show('home'),900)}}
+    if(!S.garden.found){S.garden.found=true;save();nx.innerHTML=`<button class="btn" id="gDone">비법 발견 보상 +800원</button>`;$('#gDone').onclick=()=>{addMoney(800,$('#gDone'));save();$('#gDone').disabled=true;setTimeout(()=>{show('home');setTimeout(()=>nudge(0),400)},900)}}
     else nx.innerHTML=`<button class="btn" data-go="home">가게로</button>`;
     beep('fever');ledger();return;
   }
@@ -1229,6 +1245,31 @@ function tpEnd(){
   $('#tpPlay').hidden=true;const r=$('#tpRes');r.hidden=false;
   r.innerHTML=`<div class="summary"><div style="width:110px">${meSVG()}</div><h3 class="jua" style="font-size:28px">출장 영업 끝!</h3><div class="big">+${TP.earned.toLocaleString()}원</div><p style="margin:0">${TPT}건 중 ${TP.right}건 성공</p><div class="row" style="justify-content:center"><button class="btn" id="tpA">한 번 더</button><button class="btn ghost" data-go="home">가게로</button></div></div>`;
   beep('fever');$('#tpA').onclick=startTP;
+}
+
+/* ---------- next-stage popup ---------- */
+function popup(o){
+  $('#mFace').innerHTML=bearSVG();$('#mTitle').textContent=o.title;$('#mText').innerHTML=o.text;
+  $('#mGo').textContent=o.go;$('#mStay').textContent=o.stay;
+  const m=$('#modal');m.hidden=false;beep('fever');$('#mGo').focus();
+  const close=()=>{m.hidden=true;document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  $('#mGo').onclick=()=>{close();beep('key');show(o.to)};
+  $('#mStay').onclick=close;
+}
+function nudge(fin){
+  const g=S.garden||{};
+  if(!g.found&&s2open()){
+    const first=fin===3;
+    popup({title:first?'2단계가 열렸어요!':'정원 손님이 기다려요!',
+      text:first?`3일 영업 끝! 제곱수 실력이 쑥쑥 늘었네.<br>이제 <b>삼각형 정원 의뢰</b>가 열렸어. 정원 손님들이 화단을 만들어 달래!<br>정원 하나에 <b>300원</b>, 숨은 비밀을 찾으면 <b>800원</b>이야. 크리스마스 트리도 금방이겠지?`
+        :`4일차부터는 1단계 수입이 줄었어.<br>정원 손님에게 가면 정원 하나에 <b>300원</b>, 비밀을 찾으면 <b>800원</b>이야!`,
+      go:'정원 의뢰 받으러 가기',to:'garden',stay:'조금만 더 1단계 할래요'});
+  }else if(g.found&&!S.s3){
+    popup({title:'3단계가 열렸어요!',
+      text:`<b>a² + b² = c²</b> 비법을 얻었으니 이제 길이를 구할 수 있어!<br>사다리, 지름길 길이를 재는 <b>출장 시공</b> 의뢰가 들어왔어. 출장 교육만 마쳐도 <b>500원</b>, 출장 영업은 의뢰마다 <b>150원</b> 넘게 벌 수 있어!`,
+      go:'출장 교육 받으러 가기',to:'trip',stay:'나중에 할래요'});
+  }
 }
 
 if(S.name)$('#nameIn').value=S.name;
