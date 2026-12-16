@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피타고라스 타일 공방</title>
+<meta name="claude:search" content="피타고라스 타일 공방: 중학교 수학 수업용 귀여운 동물 타이쿤 게임. 3단계 출장 시공에서는 사다리, 지름길, 연, 경사로 같은 길이 문제를 피타고라스 정리로 푼다. 2단계 삼각형 정원 의뢰에서는 직각삼각형 세 변 위 정사각형 화단의 타일 수를 보조선으로 잘라 삼각형 4개와 가운데 정사각형의 합으로 구하며 피타고라스 정리를 스스로 발견한다. 학생이 동물 캐릭터 사장이 되어 파스텔톤 타일 공방에서 손님의 정사각형 바닥 주문에 필요한 타일 수(1부터 20까지의 제곱수)를 금전등록기 키패드로 입력하고, 빨리 맞힐수록 팁과 별점을 더 받는다. 곰 선배가 가게를 소개하는 대화형 도입, 타일을 한 줄씩 깔아 보는 튜토리얼, 피버 타임, 하루 영업 영수증, 가게·캐릭터 꾸미기 상점(크리스마스 트리, 선물 상자, 벽지, 산타 모자 포함), 제곱수 카드 짝 맞추기, 도감이 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdf7ef,#2a2230);--ink:light-dark(#4a3428,#fbeee4);--soft:light-dark(#8a6f60,#cdb8ad);--mint:#5cc9a7;--wall:light-dark(#cdeee0,#3b5a50);--wood:#ecc28c;--pink:#ff8fa3;--peach:#ffc98b;--card:light-dark(#ffffff,#3a3042);--line:light-dark(#efdccb,#55465e);--ok:#3dbb85;--bad:#ff6b7f;--gold:#ffd96a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.15;margin:0}
+button{font:inherit;font-family:Jua,sans-serif;cursor:pointer;border:0;border-radius:18px;min-height:44px;padding:8px 18px;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{background:var(--pink);color:#fff;font-size:19px;box-shadow:0 4px 0 #e0687f}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e0687f}
+.btn.mint{background:var(--mint);box-shadow:0 4px 0 #3a9d80}
+.btn.peach{background:var(--peach);color:#5a3510;box-shadow:0 4px 0 #e0a35c}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .35s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--mint);color:#fff;position:relative}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-block:10px}
+header h1{font-size:25px;flex:1 1 160px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.25);border-radius:99px;padding:4px 14px;font-family:Jua;font-size:19px;min-height:36px;color:#fff}
+.chip.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.18)}}
+.flyc{position:fixed;z-index:9;font-family:Jua;font-size:26px;color:#e0a800;text-shadow:0 2px 0 #fff,0 0 6px #fff;pointer-events:none;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translateY(-70px);opacity:0}}
+</style>
+<header><div class="wrap">
+  <h1 id="shopTitle">피타고라스 타일 공방</h1>
+  <div class="chip" id="moneyChip"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd96a" stroke="#d9a520" stroke-width="2"/><rect x="8" y="8" width="8" height="8" rx="1" fill="#d9a520"/></svg><span id="money">0</span>원</div>
+  <div class="chip">도감 <span id="dexCount">0</span>/20</div>
+  <button class="chip" id="soundBtn" type="button" aria-pressed="true">소리 켬</button>
+</div></header>
+
+<main>
+
+<style>
+#start .wrap{padding-block:30px;display:grid;gap:18px;justify-items:center;text-align:center}
+#start h2{font-size:clamp(32px,6vw,44px)}
+#start p{max-width:560px;margin:0;color:var(--soft)}
+#start input{font:20px "Gowun Dodum";padding:10px 16px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);text-align:center;width:min(320px,100%)}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(520px,100%)}
+.pick button{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:8px 6px;display:grid;gap:2px;justify-items:center;font-size:17px}
+.pick button[aria-pressed=true]{border-color:var(--pink);background:light-dark(#fff0f3,#4a3040)}
+.pick svg{width:100%;max-width:90px}
+</style>
+<section id="start" hidden><div class="wrap">
+  <span class="jua" style="font-size:20px;color:var(--mint)">피타고라스 타일 공방</span>
+  <h2>나만의 타일 공방을 열어요!</h2>
+  <p>정사각형 바닥을 깔아 주는 작은 공방의 사장님이 되어 보세요.</p>
+  <span class="jua" style="font-size:20px">사장님 캐릭터 고르기</span>
+  <div class="pick" id="pick"></div>
+  <label for="nameIn" class="jua" style="font-size:20px">공방 이름</label>
+  <input id="nameIn" maxlength="12" placeholder="예: 말랑 타일 공방">
+  <button class="btn" id="openShop">공방 오픈!</button>
+</div></section>
+
+<style>
+.scene{width:100%;border-radius:24px;display:block;border:4px solid var(--card);box-shadow:0 6px 0 var(--line)}
+.scene [data-tap]{cursor:pointer;transform-box:fill-box;transform-origin:center bottom}
+.scene .boing{animation:boing .45s}
+@keyframes boing{30%{transform:scale(1.12,.9)}60%{transform:scale(.95,1.08)}}
+.scene .ftxt{font-family:Jua;font-size:15px;fill:#4a3428;paint-order:stroke;stroke:#fff;stroke-width:4px;animation:ftxt 1.1s ease-out forwards;pointer-events:none}
+@keyframes ftxt{to{transform:translateY(-26px);opacity:0}}
+#senpai{transition:transform 1.3s cubic-bezier(.3,1.3,.5,1)}
+#intro .wrap{padding-block:16px;display:grid;gap:14px}
+.talk{display:grid;grid-template-columns:100px 1fr;gap:14px;align-items:end}
+@media(max-width:520px){.talk{grid-template-columns:76px 1fr}}
+.bub{background:var(--card);border:3px solid var(--line);border-radius:22px 22px 22px 6px;padding:14px 18px;font-size:19px;min-height:80px}
+.bub b{color:var(--pink);font-family:Jua;font-weight:400;font-size:23px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px}
+.skip{background:none;color:var(--soft);font-family:"Gowun Dodum";font-size:14px;padding:6px 4px;min-height:36px;opacity:.7}
+.hintline{text-align:center;color:var(--soft);font-size:15px;margin:0}
+</style>
+<section id="intro" hidden><div class="wrap">
+  <svg class="scene" id="scene2" viewBox="0 0 480 280" role="img" aria-label="내 공방 둘러보기"></svg>
+  <p class="hintline" id="introHint">내 가게를 둘러보세요! 창문, 선반, 손님들을 눌러 보세요.</p>
+  <div class="talk" id="introTalk" hidden><div id="introFace"></div><div class="bub" id="introText" aria-live="polite"></div></div>
+  <div class="foot"><button class="skip" id="skipIntro" type="button">건너뛰기</button><span id="introNext"></span></div>
+</div></section>
+
+<style>
+#home .wrap{padding-block:18px;display:grid;gap:18px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.menu button{display:grid;gap:4px;text-align:left;padding:14px 18px;border-radius:20px;font-size:22px}
+.menu small{font-family:"Gowun Dodum";font-size:15px;opacity:.9}
+.stages{display:grid;gap:10px}
+.stages h3{font-size:22px}
+.stage{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;background:var(--card);border:2px solid var(--line)}
+.stage b{font-family:Jua;font-weight:400;font-size:28px;color:var(--pink);width:30px;text-align:center}
+.stage.lock{opacity:.55}
+.stage>span:nth-of-type(1){flex:1}
+.goal{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 16px}
+.goal .gt{font-family:Jua;font-size:18px}
+.goal .gb{grid-column:1/-1;height:14px;border-radius:99px;background:light-dark(#f3e6d8,#4a3d52);overflow:hidden}
+.goal .gb i{display:block;height:100%;background:linear-gradient(90deg,var(--peach),var(--pink));border-radius:99px}
+.goal small{color:var(--soft);font-size:15px;text-align:right}
+.stage .sm{font-size:16px;padding:6px 14px;min-height:40px}
+.stage .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.keybox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 16px}
+.keybox input{font:18px "Gowun Dodum";padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:140px}
+.tag{font-family:Jua;font-size:14px;padding:3px 10px;border-radius:99px;background:var(--peach);color:#5a3510;white-space:nowrap}
+</style>
+<section id="home" hidden><div class="wrap">
+  <svg class="scene" id="scene" viewBox="0 0 480 280" role="img" aria-label="내 공방"></svg>
+  <div class="goal" id="goal"></div>
+  <div class="menu">
+    <button class="btn" data-go="order">영업 시작<small id="dayLabel">1일차 · 손님 5명</small></button>
+    <button class="btn mint" data-go="mem">재료 창고<small>제곱수 카드 짝 맞추기</small></button>
+    <button class="btn peach" data-go="shop">상점<small>가게·캐릭터 꾸미기</small></button>
+    <button class="btn ghost" data-go="dex">제곱수 도감<small>1² ~ 20² 모으기</small></button>
+  </div>
+  <div class="stages" id="stages"></div>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost" data-go="intro">튜토리얼 다시 보기</button><button class="btn ghost" data-go="ledger">오늘의 장부 보기</button></div>
+</div></section>
+
+<style>
+#tut .wrap,#order .wrap{padding-block:16px;display:grid;gap:14px}
+.board{background:var(--wood);background-image:repeating-linear-gradient(0deg,transparent 0 22px,rgba(120,70,20,.15) 22px 24px);border-radius:22px;padding:18px;display:grid;justify-items:center;gap:10px}
+.tgrid{display:grid;gap:3px;width:min(280px,74vw);aspect-ratio:1;background:rgba(255,255,255,.35);border-radius:8px;padding:3px}
+.tgrid i{border-radius:3px;background:rgba(255,255,255,.4);outline:2px dashed rgba(255,255,255,.0)}
+.tgrid i.empty{background:rgba(255,107,127,.18);outline-color:rgba(255,107,127,.7);outline-offset:-3px}
+.tgrid i.on{background:var(--pink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.tgrid i.on:nth-child(odd){background:var(--mint)}
+.tgrid i.new{animation:pop .25s both}
+.pile{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:300px}
+.pile i{width:22px;height:22px;border-radius:3px;background:var(--pink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);animation:pop .2s both}
+.pile i:nth-child(odd){background:var(--mint)}
+.cnt{font-family:Jua;font-size:22px;color:#5a3510;text-align:center}
+.tries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tries button{font-size:20px}
+</style>
+<section id="tut" hidden><div class="wrap">
+  <span class="jua" style="font-size:22px">첫 손님 · 곰 선배와 함께</span>
+  <div class="talk"><div id="tutGuide"></div><div class="bub" id="tutText" aria-live="polite"></div></div>
+  <div class="board" id="tutBoard" hidden><div class="tgrid" id="tutGrid"></div><div class="pile" id="tutPile"></div><div class="cnt" id="tutCnt"></div></div>
+  <div id="tutAct"></div>
+  <div class="foot"><button class="skip" id="skipTut" type="button">건너뛰기</button><span id="tutNext"></span></div>
+</div></section>
+
+<style>
+.ohead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.ohead .jua{font-size:20px}
+.queue{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--soft)}
+.queue svg{width:34px}
+.patience{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.pbar{height:16px;border-radius:99px;background:var(--card);overflow:hidden;border:2px solid var(--line)}
+.pbar i{display:block;height:100%;background:var(--ok);width:100%;border-radius:99px}
+.tip{font-family:Jua;font-size:17px;white-space:nowrap}
+.counter{position:relative;display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:end;border-radius:24px;padding:16px;background:linear-gradient(var(--wall) 0 72%,var(--wood) 72%);transition:background .3s}
+.counter.fever{background:linear-gradient(#ffe9a8 0 72%,#ffc98b 72%)}
+.feverTag{position:absolute;top:10px;right:14px;font-family:Jua;font-size:18px;background:#ff6b8a;color:#fff;padding:3px 12px;border-radius:99px;animation:bump .6s infinite}
+@media(max-width:520px){.counter{grid-template-columns:90px 1fr}}
+.counter .bub{align-self:center}
+.reg{background:#ffc98b;border-radius:26px;padding:14px;box-shadow:0 6px 0 #e0a35c;display:grid;gap:12px}
+.lcd{background:#2f4a3f;color:#9ff0c9;border-radius:14px;padding:8px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
+.lcd small{font-size:15px;opacity:.8}
+.lcd span{font-family:Jua;font-size:44px;letter-spacing:4px;text-shadow:0 0 8px rgba(159,240,201,.6)}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.keys button{font-size:28px;background:#fff8ee;color:#4a3428;border-radius:16px;box-shadow:0 5px 0 #d99a55;min-height:58px;transition:transform .05s}
+.keys button:active,.keys button.hit{transform:translateY(4px);box-shadow:0 1px 0 #d99a55}
+.keys .go{background:var(--pink);color:#fff;box-shadow:0 5px 0 #d65a72;grid-row:span 2;font-size:24px}
+.keys .del{background:#fff0e0}
+.result{border-radius:24px;padding:18px;display:grid;gap:10px;justify-items:center;text-align:center}
+.result.good{background:light-dark(#e3f7ee,#24443a)}
+.result.bad{background:light-dark(#ffeef1,#4a2833)}
+.result h3{font-size:30px}
+.result .who{width:110px}
+.stars{font-size:30px;letter-spacing:4px;color:#f5b400}
+.stars s{text-decoration:none;color:var(--line)}
+.grid{display:grid;gap:2px;width:min(240px,66vw);aspect-ratio:1}
+.grid i{background:var(--mint);border-radius:2px;animation:pop .25s both}
+.grid i:nth-child(odd){background:var(--pink)}
+.bad .grid i,.bad .grid i:nth-child(odd){background:#ffb3c1}
+.bonus{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bonus span{background:var(--card);border-radius:99px;padding:3px 12px;font-size:15px}
+.receipt{background:#fffdf8;color:#4a3428;max-width:420px;width:100%;margin:0 auto;padding:22px 22px 30px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.12);display:grid;gap:8px;-webkit-mask:radial-gradient(10px at 50% 100%,#0000 98%,#000) 50% / 20px 100%;mask:radial-gradient(10px at bottom,#0000 98%,#000) 50% / 20px 100%}
+.receipt h3{text-align:center;font-size:24px}
+.receipt .meta{text-align:center;font-size:14px;color:#8a6f60;margin:0}
+.rrow{display:grid;grid-template-columns:2.2em 1fr auto 4.5em;gap:8px;font-size:15px;align-items:center;border-bottom:1px dashed #e5d3c0;padding:4px 0}
+.rrow .m{text-align:right;font-family:Jua}
+.rrow .x{color:#ff6b7f}
+.rsum{display:flex;justify-content:space-between;font-family:Jua;font-size:24px;padding-top:6px}
+</style>
+<section id="order" hidden><div class="wrap">
+  <div class="ohead"><span class="jua"><span id="oDay">1</span>일차 · 손님 <span id="oNo">1</span>/<span id="oTot">5</span></span><div class="queue" id="queue"></div><button class="btn ghost" data-go="home">가게로</button></div>
+  <div id="oPlay" style="display:grid;gap:12px">
+    <div class="patience"><div class="pbar" aria-label="손님 인내심"><i id="pBar"></i></div><span class="tip" id="tipNow"></span></div>
+    <div class="counter" id="counter"><div id="guest"></div><div class="bub" id="bubble"></div></div>
+    <div class="reg"><div class="lcd"><small id="lcdL">필요한 타일</small><span id="disp">?</span><small id="lcdU">개</small></div><div class="keys" id="keys"></div></div>
+  </div>
+  <div id="oRes" hidden></div>
+</div></section>
+
+<style>
+#mem .wrap{padding-block:16px;display:grid;gap:14px}
+.mboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.mboard{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{aspect-ratio:3/4;perspective:600px;padding:0;background:none;box-shadow:none}
+.card .in{position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.card.open .in,.card.done .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden}
+.card .b{background:var(--mint);background-image:linear-gradient(90deg,rgba(255,255,255,.3) 2px,transparent 2px),linear-gradient(rgba(255,255,255,.3) 2px,transparent 2px);background-size:22px 22px;border:3px solid #fff}
+.card .f{transform:rotateY(180deg);background:var(--card);border:3px solid var(--mint);font-family:Jua;font-size:clamp(24px,6vw,38px);color:var(--ink)}
+.card .f.q{background:var(--peach);border-color:#e0a35c;color:#5a3510}
+.card.done .f{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink) inset}
+.summary{text-align:center;display:grid;gap:12px;justify-items:center;padding:24px;background:var(--card);border-radius:24px;border:2px solid var(--line)}
+.summary .big{font-family:Jua;font-size:54px;color:var(--pink)}
+</style>
+<section id="mem" hidden><div class="wrap">
+  <div class="ohead"><span class="jua" id="mInfo">짝을 찾아요!</span><button class="btn ghost" data-go="home">가게로</button></div>
+  <p style="margin:0;color:var(--soft)">주황 카드(예: 13²)와 그 값이 적힌 흰 카드(169)를 짝지어 주세요. 빨리 끝낼수록 재료비를 더 받아요.</p>
+  <div class="mboard" id="mboard"></div>
+  <div id="mRes" hidden></div>
+</div></section>
+
+<style>
+#shop .wrap,#dex .wrap,#ledger .wrap{padding-block:16px;display:grid;gap:14px}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;font-size:19px;background:var(--card);border:2px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--peach);border-color:#e0a35c;color:#5a3510}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.item{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:8px;align-content:start}
+.item h3{font-size:20px}
+.item p{margin:0;color:var(--soft);font-size:15px}
+.sw{width:100%;height:34px;border-radius:10px;border:2px solid var(--line)}
+.dress{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;background:linear-gradient(var(--wall) 0 70%,var(--wood) 70%);border-radius:22px;padding:14px}
+@media(max-width:520px){.dress{grid-template-columns:110px 1fr}}
+.xhead{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;background:linear-gradient(90deg,#2f7a55,#d94a4a);color:#fff;border-radius:16px;padding:10px 16px;font-size:15px}
+.xhead .jua{font-size:22px}
+.xhead.plain{background:none;color:var(--ink);padding:6px 2px 0}
+.item.xm .lv{justify-self:start;font-family:Jua;font-size:14px;background:#d94a4a;color:#fff;border-radius:99px;padding:2px 10px}
+.flake{animation:fall 7s linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(320px)}}
+.item.xm{border:3px solid #d94a4a;background:light-dark(#fff5f5,#432a32)}
+.item.xm .btn:not(.ghost){background:#2f7a55;box-shadow:0 4px 0 #1f5c3f}
+.goal.xm{border:3px solid #d94a4a;background:light-dark(#fff5f5,#432a32)}
+.goal.xm .gb i{background:linear-gradient(90deg,#2f7a55,#d94a4a)}
+.goal .gs{grid-column:1/-1;color:var(--soft);font-size:14px}
+.dexg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.dexc{border-radius:18px;padding:10px;text-align:center;background:var(--card);border:2px dashed var(--line);display:grid;gap:2px}
+.dexc .n{font-family:Jua;font-size:18px;color:var(--soft)}
+.dexc .v{font-family:Jua;font-size:30px}
+.dexc.seen{border-style:solid;border-color:var(--mint)}
+.dexc.master{background:var(--peach);border:2px solid #e0a35c;color:#5a3510}
+.dexc.master .n{color:#7a4c1c}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--soft);font-size:15px}
+.ledger{background:var(--mint);color:#fff;border-radius:28px;padding:24px;display:grid;gap:16px;text-align:center;justify-items:center}
+.ledger h2{font-size:clamp(30px,6vw,46px)}
+.lrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:12px;width:100%}
+.lrow div{background:rgba(255,255,255,.22);border-radius:20px;padding:14px}
+.lrow b{display:block;font-family:Jua;font-weight:400;font-size:40px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.12)}
+</style>
+<section id="shop" hidden><div class="wrap">
+  <div class="ohead"><h2 style="font-size:30px">상점</h2><button class="btn ghost" data-go="home">가게로</button></div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabShop" aria-selected="true">가게 꾸미기</button><button role="tab" id="tabChar" aria-selected="false">캐릭터 꾸미기</button></div>
+  <div id="dressRoom" class="dress" hidden><div id="dressFace"></div><div><h3 style="font-size:24px">오늘의 사장님 코디</h3><p style="margin:4px 0 0;color:#5a3510">셔츠와 모자를 사서 입혀 보세요. 산 아이템은 언제든 바꿔 입을 수 있어요.</p></div></div>
+  <div class="items" id="items"></div>
+</div></section>
+
+<section id="dex" hidden><div class="wrap">
+  <div class="ohead"><h2 style="font-size:30px">제곱수 도감</h2><button class="btn ghost" data-go="home">가게로</button></div>
+  <div class="legend"><span>점선: 아직 못 만남</span><span>민트 테두리: 1번 성공</span><span>주황 카드: 2번 이상 성공(마스터)</span></div>
+  <div class="dexg" id="dexg"></div>
+</div></section>
+
+<section id="ledger" hidden><div class="wrap">
+  <div class="ohead"><span></span><button class="btn ghost" data-go="home">가게로</button></div>
+  <div class="ledger">
+    <div id="lOwner" style="width:120px"></div>
+    <h2 id="lName">공방</h2>
+    <div class="lrow">
+      <div>보유 금액<b id="lMoney">0</b></div>
+      <div>도감 마스터<b id="lDex">0</b></div>
+      <div>최고 콤보<b id="lCombo">0</b></div>
+      <div>가게 별점<b id="lStar">-</b></div>
+      <div>크리스마스<b id="lXmas">0/4</b></div>
+    </div>
+    <p style="margin:0;opacity:.9">이 화면을 선생님께 보여 주세요.</p>
+  </div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="reset">처음부터 다시 (기록 지우기)</button></div>
+</div></section>
+
+<style>
+#garden .wrap,#gprac .wrap{padding-block:16px;display:grid;gap:14px}
+.gfig{background:light-dark(#eaf7e4,#2e4535);border-radius:22px;padding:12px;display:grid;justify-items:center}
+.gfig svg{width:min(480px,100%);max-height:50vh}
+#gpFig svg{max-height:36vh}
+#tpFig svg,.result .gfig svg{max-height:34vh}
+.stepbox{background:var(--card);border:3px solid var(--mint);border-radius:20px;padding:14px 16px;display:grid;gap:8px}
+.stepbox .stag{font-family:Jua;font-size:15px;color:#fff;background:var(--mint);border-radius:99px;padding:2px 12px;justify-self:start}
+.stepbox .done{color:var(--soft);font-size:15px}
+.stepbox .done b{color:var(--ok)}
+.stepbox .now{font-family:Jua;font-size:21px}
+.stepbox .ok{color:var(--ok);font-size:15px}
+.stepbox .err{color:var(--bad);font-size:15px}
+.gled{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;text-align:center;border:2px solid var(--line)}
+.gled caption{font-family:Jua;font-size:20px;text-align:left;padding-bottom:6px}
+.gled th,.gled td{padding:8px;border-bottom:1px solid var(--line)}
+.gled th{font-family:Jua;font-weight:400;background:light-dark(#f3fbef,#33473a)}
+.gled td b{font-family:Jua;font-weight:400;font-size:22px}
+.gled .ca{color:#e0a35c}.gled .aa{color:#e0687f}.gled .ba{color:#3a9d80}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{font-size:22px}
+.secret{background:linear-gradient(135deg,#fff3c4,#ffd6e0);color:#4a3428;border-radius:24px;padding:22px;text-align:center;display:grid;gap:10px;border:3px solid #e0a35c;justify-items:center}
+.secret .eq{font-family:Jua;font-size:clamp(34px,8vw,56px);line-height:1.1}
+.secret p{margin:0;max-width:560px}
+</style>
+<section id="garden" hidden><div class="wrap">
+  <div class="ohead"><span class="jua" id="gHead">삼각형 정원 의뢰</span><button class="btn ghost" data-go="home">가게로</button></div>
+  <div class="talk"><div id="gFace"></div><div class="bub" id="gText" aria-live="polite"></div></div>
+  <div class="gfig" id="gFig"></div>
+  <div id="gAct"></div>
+  <div class="foot"><span></span><span id="gNext"></span></div>
+  <div id="gLed"></div>
+</div></section>
+
+<section id="gprac" hidden><div class="wrap">
+  <div class="ohead"><span class="jua">정원 영업 · 의뢰 <span id="gpNo">1</span>/5</span><span class="jua combo" id="gpCombo"></span><button class="btn ghost" data-go="home">가게로</button></div>
+  <div id="gpPlay" style="display:grid;gap:12px">
+    <div class="patience"><div class="pbar" aria-label="손님 인내심"><i id="gpBar"></i></div><span class="tip" id="gpTip"></span></div>
+    <div class="counter"><div id="gpGuest"></div><div class="bub" id="gpBub"></div></div>
+    <div class="gfig" id="gpFig"></div>
+    <div class="reg"><div class="lcd"><small id="gpL"></small><span id="gpDisp">?</span><small id="gpU"></small></div><div id="gpKeys"></div></div>
+  </div>
+  <div id="gpRes" hidden></div>
+</div></section>
+
+<section id="tprac" hidden><div class="wrap">
+  <div class="ohead"><span class="jua">출장 영업 · 의뢰 <span id="tpNo">1</span>/5</span><span class="jua combo" id="tpCombo"></span><button class="btn ghost" data-go="home">가게로</button></div>
+  <div id="tpPlay" style="display:grid;gap:12px">
+    <div class="patience" id="tpPat"><div class="pbar" aria-label="손님 인내심"><i id="tpBar"></i></div><span class="tip" id="tpTip"></span></div>
+    <div class="counter"><div id="tpGuest"></div><div class="bub" id="tpBub"></div></div>
+    <div class="gfig" id="tpFig"></div>
+    <div class="stepbox" id="tpStep" hidden></div>
+    <div class="row" id="tpHintRow" style="justify-content:space-between"><span id="tpHintBox" class="jua" style="font-size:18px;color:#a8641c"></span><button class="btn ghost" id="tpHint" type="button" style="font-size:16px">비법서 보기 (팁 절반)</button></div>
+    <div class="reg" id="tpReg"><div class="lcd"><small id="tpL">구하는 길이</small><span id="tpDisp">?</span><small id="tpU">m</small></div><div id="tpKeys"></div></div>
+  </div>
+  <div id="tpRes" hidden></div>
+</div></section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='square-tycoon-v1';
+const fresh=()=>({name:'',owner:'cat',money:0,dex:{},wrong:{},owned:[],best:0,tut:false,day:1,stars:[],wear:{shirt:'#ff8fa3',hat:''},sound:true});
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S=Object.assign(S,d);S.wear=Object.assign({shirt:'#ff8fa3',hat:''},d.wear||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mastered=()=>Object.values(S.dex).filter(v=>v>=2).length;
+const has=id=>S.owned.includes(id);
+const avgStar=()=>S.stars.length?(S.stars.slice(-40).reduce((a,b)=>a+b,0)/Math.min(S.stars.length,40)).toFixed(1):'-';
+
+/* ---------- sound ---------- */
+let AC=null;
+function beep(type){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const seq={key:[[900,.035]],del:[[500,.05]],ok:[[660,.08],[880,.08],[1320,.16]],bad:[[260,.16],[190,.22]],coin:[[1400,.05],[1900,.12]],tile:[[520,.03]],fever:[[880,.07],[1100,.07],[1320,.07],[1760,.18]]}[type];
+    let t=AC.currentTime;
+    for(const[f,d]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9}
+  }catch(e){}
+}
+function soundUI(){$('#soundBtn').textContent=S.sound?'소리 켬':'소리 끔';$('#soundBtn').setAttribute('aria-pressed',S.sound)}
+$('#soundBtn').onclick=()=>{S.sound=!S.sound;save();soundUI();beep('key')};
+
+/* ---------- cute animals ---------- */
+const L='#4a3428';
+const SP={
+  cat:{c:'#f7c78e',name:'고양이'},bunny:{c:'#ffffff',name:'토끼'},bear:{c:'#c99468',name:'곰'},hamster:{c:'#ffdca8',name:'햄스터'},
+  dog:{c:'#f3e3c8',name:'강아지'},penguin:{c:'#6b7a9c',name:'펭귄'},fox:{c:'#ffad6b',name:'여우'},panda:{c:'#ffffff',name:'판다'}
+};
+function hatSVG(h){
+  const s=`stroke="${L}" stroke-width="2.5" stroke-linejoin="round"`;
+  if(h==='ribbon')return `<g transform="translate(60 22) rotate(15)"><path d="M0 0 L-13 -9 L-13 9Z M0 0 L13 -9 L13 9Z" fill="#ff6b8a" ${s}/><circle r="4.5" fill="#ff6b8a" ${s}/></g>`;
+  if(h==='helmet')return `<path d="M11 33 Q12 5 40 5 Q68 5 69 33 Z" fill="#ffd23f" ${s}/><rect x="5" y="30" width="70" height="7" rx="3.5" fill="#ffd23f" ${s}/><path d="M40 7 v22" stroke="#e0a800" stroke-width="5"/>`;
+  if(h==='beret')return `<ellipse cx="42" cy="20" rx="27" ry="9" fill="#c9b6ff" ${s} transform="rotate(-10 42 20)"/><path d="M45 11 v-7" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`;
+  if(h==='flower')return `<g transform="translate(18 26)">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*7).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*7).toFixed(1)}" r="5.5" fill="#fff" ${s} stroke-width="1.8"/>`).join('')}<circle r="4.5" fill="#ffd23f" ${s} stroke-width="1.8"/></g>`;
+  if(h==='santa')return `<path d="M12 32 Q22 -2 58 4 Q70 8 72 22 L66 30 Z" fill="#ff4f5e" ${s}/><rect x="6" y="27" width="68" height="10" rx="5" fill="#fff" ${s}/><circle cx="72" cy="20" r="6.5" fill="#fff" ${s}/>`;
+  if(h==='crown')return `<path d="M22 25 L24 4 L33 14 L40 0 L47 14 L56 4 L58 25 Z" fill="#ffd96a" ${s}/><circle cx="40" cy="17" r="3.2" fill="#ff6b8a"/>`;
+  return '';
+}
+function animal(sp,shirt,mood,apron,hat){
+  const c=SP[sp].c,s=`stroke="${L}" stroke-width="2.5" stroke-linejoin="round"`;
+  let ears='',over='';
+  if(sp==='cat'||sp==='fox')ears=`<path d="M12 36 L15 8 L36 24Z M68 36 L65 8 L44 24Z" fill="${c}" ${s}/><path d="M17 27 L18 15 L28 23Z M63 27 L62 15 L52 23Z" fill="#ffb3c1"/>`;
+  if(sp==='bunny')ears=`<ellipse cx="28" cy="6" rx="8" ry="22" fill="${c}" ${s}/><ellipse cx="52" cy="6" rx="8" ry="22" fill="${c}" ${s}/><ellipse cx="28" cy="8" rx="3.5" ry="14" fill="#ffc2cf"/><ellipse cx="52" cy="8" rx="3.5" ry="14" fill="#ffc2cf"/>`;
+  if(sp==='bear'||sp==='panda'){const ec=sp==='panda'?'#3d3540':c,ic=sp==='panda'?'#3d3540':'#e8b893';ears=`<circle cx="16" cy="26" r="11" fill="${ec}" ${s}/><circle cx="64" cy="26" r="11" fill="${ec}" ${s}/><circle cx="16" cy="26" r="5" fill="${ic}"/><circle cx="64" cy="26" r="5" fill="${ic}"/>`}
+  if(sp==='hamster')ears=`<circle cx="18" cy="26" r="8" fill="${c}" ${s}/><circle cx="62" cy="26" r="8" fill="${c}" ${s}/><circle cx="18" cy="26" r="4" fill="#ffc2cf"/><circle cx="62" cy="26" r="4" fill="#ffc2cf"/>`;
+  if(sp==='dog')over=`<ellipse cx="12" cy="48" rx="9" ry="17" fill="#d9b48a" ${s} transform="rotate(18 12 48)"/><ellipse cx="68" cy="48" rx="9" ry="17" fill="#d9b48a" ${s} transform="rotate(-18 68 48)"/>`;
+  const body=`<path d="M17 96 Q16 68 40 68 Q64 68 63 96 Z" fill="${shirt}" ${s}/>`+(apron?`<path d="M29 76 h22 v19 h-22z" fill="#fff" ${s} stroke-width="2"/><path d="M33 83 h14" stroke="${L}" stroke-width="2"/>`:'')+`<ellipse cx="30" cy="97" rx="8" ry="4" fill="${c}" ${s}/><ellipse cx="50" cy="97" rx="8" ry="4" fill="${c}" ${s}/>`;
+  const head=`<ellipse cx="40" cy="46" rx="31" ry="27" fill="${c}" ${s}/>`;
+  let face='';
+  if(sp==='penguin')face+=`<ellipse cx="40" cy="52" rx="21" ry="17" fill="#fff"/><path d="M36 56 l4 4 l4 -4z" fill="#ffb547" ${s} stroke-width="1.5"/>`;
+  if(sp==='fox')face+=`<path d="M18 56 Q40 76 62 56 Q52 68 40 68 Q28 68 18 56Z" fill="#fff"/>`;
+  if(sp==='panda')face+=`<ellipse cx="29" cy="49" rx="8" ry="9" fill="#3d3540" transform="rotate(-20 29 49)"/><ellipse cx="51" cy="49" rx="8" ry="9" fill="#3d3540" transform="rotate(20 51 49)"/>`;
+  const ec=sp==='panda'?'#fff':L;
+  if(mood==='happy')face+=`<path d="M25 50 q5 -6 10 0 M45 50 q5 -6 10 0" stroke="${ec}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  else face+=`<ellipse cx="30" cy="49" rx="3.4" ry="4" fill="${ec}"/><ellipse cx="50" cy="49" rx="3.4" ry="4" fill="${ec}"/>`+(sp==='panda'?'':`<circle cx="31.2" cy="47.6" r="1.3" fill="#fff"/><circle cx="51.2" cy="47.6" r="1.3" fill="#fff"/>`);
+  if(mood==='sad'||mood==='worry')face+=`<path d="M24 40 l9 3 M56 40 l-9 3" stroke="${L}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const hm=sp==='hamster';
+  face+=`<ellipse cx="${hm?21:23}" cy="58" rx="${hm?8:6}" ry="${hm?6:3.5}" fill="#ff8fa3" opacity=".5"/><ellipse cx="${hm?59:57}" cy="58" rx="${hm?8:6}" ry="${hm?6:3.5}" fill="#ff8fa3" opacity=".5"/>`;
+  if(sp!=='penguin'){
+    face+=`<ellipse cx="40" cy="55" rx="2.6" ry="2" fill="${sp==='bunny'||hm?'#ff8fa3':L}"/>`;
+    face+=mood==='sad'?`<path d="M35 63 q5 -4 10 0" stroke="${L}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+      :`<path d="M35 58 q2.5 3.5 5 0 q2.5 3.5 5 0" stroke="${L}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<g>${ears}${body}${head}${over}${face}${hatSVG(hat)}</g>`;
+}
+const svgA=(sp,shirt,mood,apron,hat)=>`<svg viewBox="0 -18 80 120" width="100%" aria-hidden="true">${animal(sp,shirt,mood,apron,hat)}</svg>`;
+const me=mood=>animal(S.owner,S.wear.shirt,mood||'happy',true,S.wear.hat);
+const meSVG=mood=>svgA(S.owner,S.wear.shirt,mood||'happy',true,S.wear.hat);
+const bearSVG=mood=>svgA('bear','#5cc9a7',mood||'happy',true,'helmet');
+const OWNERS=['cat','bunny','bear','hamster'];
+const GUESTS=[['dog','#9ad0ff'],['penguin','#ffd96a'],['fox','#b9e5c6'],['panda','#ffb3c1'],['bunny','#c9b6ff'],['bear','#ffcf9e'],['hamster','#a8e0f0'],['cat','#ffd0e0']];
+
+/* ---------- shop scene ---------- */
+function scene(el){
+  const xm=has('xmas'),tr=has('tree');
+  el.setAttribute('viewBox',tr?'-96 0 576 280':'0 0 480 280');
+  let p=`<rect x="-96" width="576" height="178" fill="${xm?'#2f7a55':'#cdeee0'}"/><rect x="-96" y="138" width="576" height="40" fill="${xm?'#d94a4a':'#b6e3d0'}"/>`;
+  if(xm)for(let x=-96;x<480;x+=24)p+=`<path d="M${x} 178l14 -40h8l-14 40z" fill="#fff" opacity=".85"/>`;
+  p+=`<path d="M-96 138h576" stroke="#fff" stroke-width="3"/><rect x="-96" y="178" width="576" height="102" fill="#ecc28c"/>`;
+  for(let y=196;y<280;y+=20)p+=`<path d="M-96 ${y}h576" stroke="#d9a96f" stroke-width="2"/>`;
+  for(let r=0,y=178;y<280;y+=20,r++)for(let x=(r%2)*40-80;x<480;x+=80)p+=`<path d="M${x} ${y}v20" stroke="#d9a96f" stroke-width="2"/>`;
+  if(xm){let sn='';[[40,50],[60,64],[88,52],[100,80],[48,88],[76,92],[38,70]].forEach(([x,y])=>sn+=`<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`);
+    p+=`<g data-tap="펑펑 눈이 와요!"><rect x="24" y="34" width="96" height="74" rx="10" fill="#fff"/><rect x="31" y="41" width="82" height="60" rx="6" fill="#5d76b8"/>${sn}<path d="M31 92q20-8 41 0t41 0v9h-82z" fill="#fff"/><path d="M72 41v60M31 71h82" stroke="#fff" stroke-width="4"/><path d="M20 108q52 -12 104 0v6h-104z" fill="#fff"/></g>`}
+  else p+=`<g data-tap="햇살 좋다~"><rect x="24" y="34" width="96" height="74" rx="10" fill="#fff"/><rect x="31" y="41" width="82" height="60" rx="6" fill="#bfe3ff"/><ellipse cx="60" cy="78" rx="20" ry="8" fill="#fff"/><ellipse cx="74" cy="72" rx="12" ry="9" fill="#fff"/><path d="M72 41v60M31 71h82" stroke="#fff" stroke-width="4"/></g>`;
+  let pic='';for(let i=0;i<4;i++)for(let j=0;j<3;j++)pic+=`<rect x="${372+i*16}" y="${43+j*14}" width="14" height="12" rx="2" fill="${(i+j)%2?'#ff8fa3':'#5cc9a7'}"/>`;
+  p+=`<g data-tap="첫 작품 액자!"><rect x="364" y="36" width="80" height="56" rx="6" fill="#fff"/>${pic}</g>`;
+  p+=`<g data-tap="영업 시간이다!"><circle cx="320" cy="56" r="18" fill="#fff" stroke="${L}" stroke-width="2.5"/><path d="M320 56v-11M320 56l8 4" stroke="${L}" stroke-width="2.5" stroke-linecap="round"/></g>`;
+  let sh=`<rect x="146" y="98" width="128" height="8" rx="3" fill="#d9a96f"/>`;
+  [['#ff8fa3',3],['#5cc9a7',4],['#ffc98b',2],['#c9b6ff',3]].forEach(([c,n],k)=>{for(let i=0;i<n;i++)sh+=`<rect x="${156+k*28}" y="${92-i*9}" width="22" height="8" rx="2" fill="${c}" stroke="#fff" stroke-width="1"/>`});
+  p+=`<g data-tap="알록달록 타일 재고"><rect x="146" y="58" width="128" height="50" fill="transparent"/>${sh}</g>`;
+  if(has('trophy'))p+=`<g data-tap="제곱수 마스터의 증표!" transform="translate(262 70)"><path d="M0 0h20v9a10 10 0 0 1-20 0z" fill="#ffd96a" stroke="${L}" stroke-width="2"/><rect x="7" y="19" width="6" height="5" fill="#ffd96a"/><rect x="2" y="24" width="16" height="5" rx="2" fill="#e0a35c"/></g>`;
+  if(has('lights')){p+=`<path d="M0 10 Q120 34 240 10 Q360 34 480 10" fill="none" stroke="${L}" stroke-width="1.5"/>`;[30,80,130,190,290,350,400,450].forEach((x,i)=>{const y=10+24*Math.sin(Math.PI*((x%240)/240))*.9;p+=`<circle cx="${x}" cy="${y+5}" r="5" fill="${['#ffd96a','#ff8fa3','#fff','#9ad0ff'][i%4]}"/>`})}
+  if(xm){let gl=`<path d="M-96 6${Array.from({length:24},(_,i)=>` q12 16 24 0`).join('')}" fill="none" stroke="#1f5c3f" stroke-width="9" stroke-linecap="round"/>`;for(let i=0;i<24;i++)gl+=`<circle cx="${-84+i*24}" cy="15" r="4.5" fill="${['#ff4f5e','#ffd96a','#fff'][i%3]}"/>`;p+=`<g data-tap="메리 크리스마스!">${gl}</g>`}
+  p+=`<rect x="160" y="14" width="160" height="36" rx="18" fill="${has('gold')?'#ffd96a':'#fff'}" stroke="${L}" stroke-width="2.5"/><text x="240" y="39" text-anchor="middle" font-family="Jua" font-size="19" fill="${L}" class="signT"></text>`;
+  if(xm)p+=`<path d="M164 22q6-14 20-10q12-6 24 0q14-6 26 0q12-6 26 0q14-6 26 0q12-4 20 8q-8-4-14-2q-12 4-24 0q-14 4-26 0q-12 4-26 0q-14 4-26 0q-12 4-26 4z" fill="#fff" stroke="#cfe0ec" stroke-width="1.5"/>`;
+  if(has('sofa'))p+=`<g transform="translate(26 176)"><rect x="0" y="10" width="110" height="40" rx="14" fill="#ff8fa3" stroke="${L}" stroke-width="2.5"/><rect x="10" y="28" width="90" height="20" rx="8" fill="#ffb3c1" stroke="${L}" stroke-width="2"/><rect x="6" y="48" width="8" height="10" fill="${L}"/><rect x="96" y="48" width="8" height="10" fill="${L}"/></g><g data-tap="여기 단골이에요~" transform="translate(56 140) scale(.62)">${animal('bear','#c9b6ff','happy')}</g>`;
+  if(tr){let t=`<rect x="-52" y="206" width="16" height="24" fill="#8a5a3c" stroke="${L}" stroke-width="2.5"/>`;
+    [[-44,84,34,46],[-44,120,44,52],[-44,156,54,58]].forEach(([cx,ty,hw,hh])=>t+=`<path d="M${cx} ${ty}L${cx+hw} ${ty+hh}Q${cx} ${ty+hh+10} ${cx-hw} ${ty+hh}Z" fill="#2e8b57" stroke="#1d5c39" stroke-width="2.5" stroke-linejoin="round"/>`);
+    t+=`<path d="M-80 150q36 14 70 -6M-90 190q46 18 92 -6" stroke="#ffd96a" stroke-width="3" fill="none"/>`;
+    [[-56,120,'#ff4f5e'],[-30,132,'#9ad0ff'],[-64,168,'#ffd96a'],[-22,176,'#ff4f5e'],[-46,196,'#fff'],[-80,204,'#9ad0ff'],[-8,206,'#ffd96a'],[-44,104,'#fff']].forEach(([x,y,c])=>t+=`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="${L}" stroke-width="1.5"/>`);
+    t+=`<path d="M-44 62l4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z" fill="#ffd96a" stroke="#d9a520" stroke-width="2" stroke-linejoin="round"/>`;
+    p+=`<g data-tap="반짝반짝 트리!">${t}</g>`;
+    if(has('gifts')){let g='';[[-92,224,34,28,'#ff4f5e','#ffd96a'],[-58,234,30,22,'#5cc9a7','#fff'],[-30,220,36,32,'#c9b6ff','#ff4f5e'],[2,232,28,24,'#ffd96a','#2e8b57']].forEach(([x,y,w,h,c,rb])=>g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" stroke="${L}" stroke-width="2"/><path d="M${x+w/2} ${y}v${h}M${x} ${y+h/2-2}h${w}" stroke="${rb}" stroke-width="4"/><path d="M${x+w/2} ${y}q-9 -10 -12 -2q4 4 12 2q9 -10 12 -2q-4 4 -12 2" fill="${rb}" stroke="${L}" stroke-width="1.2"/>`);p+=`<g data-tap="이건 누구 선물일까?">${g}</g>`}
+  }
+  if(has('plant'))p+=`<g data-tap="쑥쑥 자라라" transform="translate(6 196)"><path d="M18 4 Q2 -30 10 -48 M18 4 Q20 -36 36 -50 M18 4 Q32 -18 46 -22 M18 4 Q4 -12 -6 -14" stroke="#3dbb85" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M4 2h28l-4 30h-20z" fill="#fff" stroke="${L}" stroke-width="2.5"/></g>`;
+  p+=`<g data-tap="내가 사장님!" transform="translate(196 92) scale(1.1)">${me()}</g>`;
+  p+=`<rect x="150" y="168" width="180" height="66" rx="12" fill="#fff6ea" stroke="${L}" stroke-width="2.5"/><rect x="150" y="160" width="180" height="16" rx="8" fill="#ffc98b" stroke="${L}" stroke-width="2.5"/>`;
+  p+=`<g data-tap="철컥! 계산대"><rect x="282" y="136" width="36" height="26" rx="5" fill="#9ad0ff" stroke="${L}" stroke-width="2.5"/><rect x="288" y="142" width="24" height="8" rx="2" fill="#fff"/></g>`;
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++)p+=`<rect x="${196+i*30}" y="${186+j*22}" width="26" height="18" rx="3" fill="${(i+j)%2?'#5cc9a7':'#ffb3c1'}" opacity=".7"/>`;
+  [[340,186,'dog','#9ad0ff','♪','멍! 바닥 깔러 왔어요'],[384,196,'panda','#ffd96a','','저도 줄 섰어요'],[426,186,'fox','#b9e5c6','?','몇 개 필요하지?']].forEach(([x,y,sp,shc,b,t])=>{
+    p+=`<g data-tap="${t}" transform="translate(${x} ${y}) scale(.6)">${animal(sp,shc,b==='♪'?'happy':'normal')}</g>`;
+    if(b)p+=`<circle cx="${x+40}" cy="${y-20}" r="12" fill="#fff" stroke="${L}" stroke-width="2"/><text x="${x+40}" y="${y-14}" text-anchor="middle" font-family="Jua" font-size="16" fill="${L}">${b}</text>`;
+  });
+  if(XGOAL.every(has)){let f='';for(let i=0;i<26;i++){const x=-90+((i*97)%570),d=(i*0.53)%7;f+=`<circle class="flake" cx="${x}" cy="0" r="${2+(i%3)}" fill="#fff" opacity=".9" style="animation-delay:-${d.toFixed(2)}s;animation-duration:${6+(i%4)}s"/>`}p+=`<g pointer-events="none">${f}</g>`}
+  el.innerHTML=p;el.querySelector('.signT').textContent=S.name||'피타고라스 타일 공방';
+}
+function sceneTap(e){
+  const g=e.target.closest('[data-tap]');if(!g)return;
+  g.classList.remove('boing');void g.getBBox();g.classList.add('boing');beep('key');
+  const svg=e.currentTarget,b=g.getBBox(),ctm=g.getCTM&&g.getCTM(),sm=svg.getCTM&&svg.getCTM();
+  let x=b.x+b.width/2,y=b.y;
+  if(ctm&&sm){const pt=svg.createSVGPoint();pt.x=x;pt.y=y;const q=pt.matrixTransform(sm.inverse().multiply(ctm));x=q.x;y=q.y}
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  const vx=svg.viewBox.baseVal?svg.viewBox.baseVal.x:0;t.setAttribute('x',Math.max(vx+60,Math.min(420,x)));t.setAttribute('y',Math.max(22,y-4));t.setAttribute('text-anchor','middle');t.setAttribute('class','ftxt');t.textContent=g.dataset.tap;
+  svg.appendChild(t);setTimeout(()=>t.remove(),1100);
+  if(svg.id==='scene2')introTapped();
+}
+$('#scene').addEventListener('click',sceneTap);$('#scene2').addEventListener('click',sceneTap);
+
+/* ---------- money fx ---------- */
+let shown=S.money;
+function hud(){
+  $('#shopTitle').textContent=S.name||'피타고라스 타일 공방';
+  $('#money').textContent=S.money.toLocaleString();shown=S.money;
+  $('#dexCount').textContent=mastered();
+  $('#dayLabel').textContent=`${S.day}일차 · 손님 ${TOTAL}명 · 1²~${dayMax()}²`;renderGoal();
+}
+function addMoney(amt,from){
+  const start=shown;S.money+=amt;const end=S.money;
+  if(from){const r=from.getBoundingClientRect(),f=document.createElement('div');f.className='flyc';f.textContent=`+${amt}원`;f.style.left=(r.left+r.width/2-40)+'px';f.style.top=(r.top)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+  const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/700);shown=Math.round(start+(end-start)*k);$('#money').textContent=shown.toLocaleString();if(k<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  const ch=$('#moneyChip');ch.classList.remove('bump');void ch.offsetWidth;ch.classList.add('bump');
+  setTimeout(()=>beep('coin'),250);
+}
+
+function show(v){
+  const sec=v==='trip'?'garden':v;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==sec);
+  stopTimer();keyHandler=null;clearTimeout(I.timer);
+  if(v==='home'){scene($('#scene'));renderStages()}
+  if(v==='garden')startGarden();
+  if(v==='gprac')startGP();
+  if(v==='trip')startTrip();
+  if(v==='tprac')startTP();
+  if(v==='start')renderPick();
+  if(v==='intro')startIntro();
+  if(v==='tut')startTut();
+  if(v==='order')startOrder();
+  if(v==='mem')startMem();
+  if(v==='shop')renderShop();
+  if(v==='dex')renderDex();
+  if(v==='ledger'){$('#lName').textContent=S.name||'피타고라스 타일 공방';$('#lOwner').innerHTML=meSVG();$('#lMoney').textContent=S.money.toLocaleString()+'원';$('#lDex').textContent=mastered()+'/20';$('#lCombo').textContent=S.best;$('#lStar').textContent=avgStar();const xk=XGOAL.filter(has).length;$('#lXmas').textContent=xk===4?'완성!':xk+'/4'}
+  hud();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+
+/* ---------- start ---------- */
+function renderPick(){
+  $('#pick').innerHTML=OWNERS.map(o=>`<button type="button" data-o="${o}" aria-pressed="${S.owner===o}">${svgA(o,S.wear.shirt,'happy',true)}${SP[o].name}</button>`).join('');
+}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;S.owner=b.dataset.o;beep('key');renderPick()});
+$('#openShop').onclick=()=>{S.name=$('#nameIn').value.trim().slice(0,12)||'피타고라스 타일 공방';save();beep('ok');show(S.tut?'home':'intro')};
+$('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.sure){const snd=S.sound;S=fresh();S.sound=snd;save();delete b.dataset.sure;b.textContent='처음부터 다시 (기록 지우기)';$('#nameIn').value='';show('start')}else{b.dataset.sure=1;b.textContent='정말 지울까요? 한 번 더 누르면 지워져요'}};
+
+/* ---------- intro: tour + senpai ---------- */
+let I={};
+const ILINES=[
+  ()=>`똑똑! 안녕, 새 사장님! 나는 옆 골목에서 30년째 타일 공방을 하는 <b>곰 선배</b>야. 가게 정말 예쁘다~`,
+  ()=>`여기는 <b>${(S.name||'피타고라스 타일 공방').replace(/[<>&]/g,'')}</b>! 동네 손님들이 집에 깔 <b>정사각형 타일 바닥</b>을 주문하러 오는 곳이야.`,
+  ()=>`손님이 "한 변이 <b>몇 칸</b>"인지 말하면, 타일이 <b>몇 개</b> 필요한지 재빨리 계산해서 깔아 주는 게 우리 일이지.`,
+  ()=>`빠르고 정확할수록 손님이 <b>팁</b>이랑 <b>별점</b>을 많이 줘. 며칠 열심히 모으면 가게도 꾸미고 옷이랑 모자도 살 수 있어. 이번 달엔 상점에 <b>크리스마스 트리랑 선물 상자</b>도 들어왔대! 열심히 벌어서 가게를 크리스마스로 꾸며 보자!`,
+  ()=>`어? 저기 첫 손님이 기다리고 있네. 처음이니까 내가 옆에서 도와줄게. 같이 가 보자!`
+];
+function startIntro(){
+  I={line:-1,taps:0,came:false};
+  scene($('#scene2'));
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='senpai';
+  g.innerHTML=animal('bear','#5cc9a7','happy',true,'helmet');g.style.transform='translate(-110px,150px) scale(.95)';
+  $('#scene2').appendChild(g);
+  $('#introHint').hidden=false;$('#introTalk').hidden=true;$('#introNext').innerHTML='';
+  $('#introFace').innerHTML=bearSVG();
+  I.timer=setTimeout(senpaiCome,7000);
+}
+function introTapped(){I.taps++;if(I.taps>=3&&!I.came){clearTimeout(I.timer);I.timer=setTimeout(senpaiCome,900)}}
+function senpaiCome(){
+  if(I.came||$('#intro').hidden)return;I.came=true;
+  const g=$('#senpai');requestAnimationFrame(()=>{g.style.transform='translate(52px,150px) scale(.95)'});
+  beep('fever');
+  setTimeout(()=>{$('#introHint').hidden=true;$('#introTalk').hidden=false;introLine()},900);
+}
+function introLine(){
+  I.line++;
+  if(I.line>=ILINES.length){show('tut');return}
+  $('#introText').innerHTML=ILINES[I.line]();
+  const last=I.line===ILINES.length-1;
+  $('#introNext').innerHTML=`<button class="btn" id="iNext">${last?'첫 손님 받으러 가기':'다음'}</button>`;
+  $('#iNext').onclick=()=>{beep('key');introLine()};
+}
+$('#skipIntro').onclick=()=>{S.tut=true;save();show('home')};
+
+/* ---------- keypad ---------- */
+const KEYS=['7','8','9','←','4','5','6','확인','1','2','3','0'];
+function keypad(el,onKey){
+  el.className='keys';
+  el.innerHTML=KEYS.map(k=>`<button type="button" data-k="${k}" class="${k==='확인'?'go':k==='←'?'del':''}" aria-label="${k==='←'?'지우기':k}">${k}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-k]');if(b)onKey(b.dataset.k)};
+}
+let keyHandler=null;
+document.addEventListener('keydown',e=>{
+  if(!keyHandler)return;
+  let k=null;if(/^[0-9]$/.test(e.key))k=e.key;else if(e.key==='Backspace')k='←';else if(e.key==='Enter')k='확인';
+  if(!k)return;e.preventDefault();
+  const b=document.querySelector(`main>section:not([hidden]) [data-k="${k}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),90)}
+  keyHandler(k);
+});
+
+/* ---------- tutorial ---------- */
+const TN=6;let T={};
+const TSTEPS=[
+  {say:()=>`첫 손님의 주문이야. "<b>한 변이 6칸</b>인 정사각형 바닥을 깔아 주세요!" 타일이 몇 개 필요할까? 직접 깔면서 세어 보자.`,act:'next',board:'rows'},
+  {say:()=>T.rows===0?`먼저 맨 윗줄을 깔아 볼까? <b>한 줄 깔기</b> 버튼을 눌러 봐.`:T.rows===1?`한 줄에 타일이 <b>6개</b> 들어갔어. 한 변이 6칸이니까! 계속 깔아 보자.`:`지금까지 <b>${T.rows}줄</b>, 타일 <b>${T.rows*TN}개</b>. 줄마다 6개씩 늘어나는 거 보여?`,act:'rows',board:'rows'},
+  {say:()=>`바닥이 꽉 찼어! <b>6개씩 6줄</b>을 깔았지. 그럼 타일은 모두 몇 개일까? 계산대에 입력해 봐.`,act:'input',ans:36,unit:'개',label:'필요한 타일',hint:'6개씩 6줄이야. 6 × 6을 계산해 봐!',board:'rows'},
+  {say:()=>`정답, 36개! 이렇게 같은 수를 두 번 곱한 6 × 6을 <b>6²</b>(6의 제곱)이라고 써.<br>정사각형 바닥의 타일 수 = 한 변 × 한 변 = <b>(한 변)²</b>`,act:'next',board:'rows'},
+  {say:()=>`이번엔 거꾸로 묻는 손님이야. "<b>타일 25개</b>를 남김없이 다 써서 정사각형 바닥을 만들래요. 한 변은 몇 칸이죠?" 여기 타일 25개가 있어.`,act:'next',board:'pile'},
+  {say:()=>{if(!T.try)return `한 변을 몇 칸으로 하면 딱 맞을까? 아래 버튼으로 직접 깔아 봐.`;const k=T.try,d=25-k*k;return d>0?`한 변 ${k}칸이면 ${k} × ${k} = ${k*k}개만 들어가. 타일이 <b>${d}개나 남아</b>! 더 크게 해 볼까?`:d<0?`한 변 ${k}칸이면 ${k} × ${k} = ${k*k}칸이 필요해. 타일이 모자라서 <b>${-d}칸이 비어</b> 버렸어!`:''},act:'try',board:'try'},
+  {say:()=>`딱 맞았다! 한 변 <b>5칸</b>이면 5 × 5 = 25개, 하나도 안 남아. 5² = 25니까!<br>제곱수를 외워 두면 이런 주문도 척척이야.`,act:'next',board:'try'},
+  {say:()=>`이제 실전이야! 손님은 <b>30초</b>까지 기다려 줘. <b>빨리 맞힐수록 팁과 별점</b>이 올라가고, 3명 연속으로 맞히면 <b>피버 타임</b>이 와서 팁이 두 배야.<br>오늘은 손님 5명, 작은 바닥부터 차근차근 올 거야. 상점 물건은 꽤 비싸니까 며칠 열심히 모아 보자. 화이팅, 사장님!`,act:'end'}
+];
+function startTut(){T={step:0,rows:0,input:'',try:0};$('#tutGuide').innerHTML=bearSVG();tutRender()}
+function drawBoard(mode){
+  const g=$('#tutGrid'),pile=$('#tutPile'),cnt=$('#tutCnt');let s='';
+  if(mode==='rows'){
+    g.hidden=false;g.style.gridTemplateColumns=`repeat(${TN},1fr)`;
+    for(let r=0;r<TN;r++)for(let c=0;c<TN;c++)s+=`<i class="${r<T.rows?'on':''}${r===T.rows-1?' new':''}" style="animation-delay:${c*.05}s"></i>`;
+    g.innerHTML=s;pile.innerHTML='';
+    cnt.textContent=T.rows?`${Array(T.rows).fill(6).join(' + ')} = ${T.rows*TN}개`:'아직 0개';
+  }else if(mode==='pile'){
+    g.hidden=true;pile.innerHTML=Array(25).fill('<i></i>').join('');cnt.textContent='타일 25개';
+  }else{
+    const k=T.try;
+    if(!k){g.hidden=true;pile.innerHTML=Array(25).fill('<i></i>').join('');cnt.textContent='타일 25개';return}
+    g.hidden=false;g.style.gridTemplateColumns=`repeat(${k},1fr)`;
+    for(let i=0;i<k*k;i++)s+=i<25?`<i class="on new" style="animation-delay:${(i*.02).toFixed(2)}s"></i>`:'<i class="empty"></i>';
+    g.innerHTML=s;const d=25-k*k;
+    pile.innerHTML=d>0?Array(d).fill('<i></i>').join(''):'';
+    cnt.textContent=d>0?`한 변 ${k}칸 · 남은 타일 ${d}개`:d<0?`한 변 ${k}칸 · 빈칸 ${-d}개`:`한 변 5칸 · 딱 맞음!`;
+  }
+}
+function tutRender(){
+  const st=TSTEPS[T.step];
+  $('#tutText').innerHTML=st.say();
+  $('#tutBoard').hidden=!st.board;if(st.board)drawBoard(st.board);
+  const a=$('#tutAct'),nx=$('#tutNext');a.innerHTML='';nx.innerHTML='';keyHandler=null;
+  const go=()=>{beep('key');T.step++;tutRender()};
+  if(st.act==='next'){nx.innerHTML=`<button class="btn" id="tNext">다음</button>`;$('#tNext').onclick=go}
+  if(st.act==='rows'){
+    a.innerHTML=`<div class="row" style="justify-content:center"><button class="btn mint" id="tRow">한 줄 깔기</button></div>`;
+    $('#tRow').onclick=()=>{T.rows++;beep('tile');if(T.rows>=TN){T.step++;tutRender()}else{drawBoard('rows');$('#tutText').innerHTML=st.say()}};
+  }
+  if(st.act==='try'){
+    a.innerHTML=`<div class="tries">${[3,4,5,6].map(k=>`<button class="btn ghost" data-t="${k}">한 변 ${k}칸</button>`).join('')}</div>`;
+    a.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;T.try=+b.dataset.t;beep('tile');if(T.try===5){beep('ok');a.onclick=null;T.step++;tutRender()}else{drawBoard('try');$('#tutText').innerHTML=st.say()}};
+  }
+  if(st.act==='input'){
+    T.input='';
+    a.innerHTML=`<div class="reg"><div class="lcd"><small>${st.label}</small><span id="tDisp">?</span><small>${st.unit}</small></div><div id="tKeys"></div></div>`;
+    const k=v=>{
+      if(v==='←'){T.input=T.input.slice(0,-1);beep('del')}
+      else if(v==='확인'){if(!T.input)return;if(Number(T.input)===st.ans){beep('ok');T.step++;tutRender();return}beep('bad');$('#tutText').innerHTML=`음, ${T.input}개는 아니야. 힌트: ${st.hint}`;T.input='';const d=$('#tDisp');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}
+      else if(T.input.length<3){T.input+=v;beep('key')}
+      $('#tDisp').textContent=T.input||'?';
+    };
+    keypad($('#tKeys'),k);keyHandler=k;
+  }
+  if(st.act==='end'){nx.innerHTML=`<button class="btn" id="tGo">실전 영업 시작!</button>`;$('#tGo').onclick=()=>{beep('ok');S.tut=true;save();show('order')}}
+}
+$('#skipTut').onclick=()=>{S.tut=true;save();show('home')};
+
+/* ---------- order game ---------- */
+const TOTAL=5;let O={},tm=null;
+const dayMax=()=>S.day<=1?10:S.day===2?15:20;
+function planDay(){
+  const max=dayMax(),lo=S.day<=1?2:1,pool=[];
+  for(let n=lo;n<=max;n++){let x=1+(S.wrong[n]||0)*3+((S.dex[n]||0)<2?2:0);if(S.day>=2&&n<=3)x*=.4;if(S.day===2&&n>10)x*=2;if(S.day===3&&n>15)x*=2;pool.push([n,x])}
+  const pick=[];
+  while(pick.length<TOTAL&&pool.length){let r=Math.random()*pool.reduce((a,b)=>a+b[1],0),i=0;for(;i<pool.length-1;i++){if((r-=pool[i][1])<=0)break}pick.push(pool.splice(i,1)[0][0])}
+  if(S.day<=3)pick.sort((a,b)=>a-b);else pick.sort(()=>Math.random()-.5);
+  const pr=S.day<=1?0:S.day===2?.2:mastered()>=5?.35:.25;
+  return pick.map((n,i)=>({n,rev:S.day===2?(i>=TOTAL-2&&Math.random()<.5):Math.random()<pr}));
+}
+function stopTimer(){if(tm){clearInterval(tm);tm=null}}
+function pickN(prev){
+  const w=[];for(let n=1;n<=20;n++){if(n===prev)continue;let x=1+(S.wrong[n]||0)*3+((S.dex[n]||0)<2?2:0);if(n<=3)x*=.4;w.push([n,x])}
+  let r=Math.random()*w.reduce((a,b)=>a+b[1],0);for(const[n,x]of w){if((r-=x)<=0)return n}return 20;
+}
+const speedTip=left=>Math.round(left*3);
+const starsFor=used=>used<=8?3:used<=18?2:1;
+const starHTML=n=>`<div class="stars" aria-label="별 ${n}개">${'★'.repeat(n)}<s>${'★'.repeat(3-n)}</s></div>`;
+function startOrder(){
+  O={i:0,earned:0,combo:0,right:0,plan:planDay(),log:[],line:Array.from({length:TOTAL},()=>GUESTS[Math.floor(Math.random()*GUESTS.length)])};
+  $('#oDay').textContent=S.day;$('#oTot').textContent=TOTAL;keypad($('#keys'),press);nextGuest();
+}
+function drawQueue(){
+  const rest=O.line.slice(O.i+1,O.i+4);
+  $('#queue').innerHTML=rest.length?`대기 ${TOTAL-O.i-1}명 `+rest.map(g=>svgA(g[0],g[1],'normal')).join(''):'마지막 손님!';
+}
+function nextGuest(){
+  stopTimer();keyHandler=null;
+  if(O.i>=TOTAL)return endOrder();
+  const {n,rev}=O.plan[O.i];
+  const g=O.line[O.i];
+  O.cur={n,rev,ans:rev?n:n*n,g,worry:false};O.input='';
+  $('#oNo').textContent=O.i+1;drawQueue();
+  const fever=O.combo>=3;
+  $('#counter').classList.toggle('fever',fever);
+  $('#counter').querySelector('.feverTag')?.remove();
+  if(fever)$('#counter').insertAdjacentHTML('beforeend',`<span class="feverTag">피버 타임! 팁 ×2</span>`);
+  $('#guest').innerHTML=svgA(g[0],g[1],'normal');
+  $('#bubble').innerHTML=rev
+    ?`<span class="jua">${SP[g[0]].name} 손님</span><br>타일 <b>${n*n}개</b>를 남김없이 써서 정사각형 바닥을 만들래요. 한 변은 몇 칸이 되죠?`
+    :`<span class="jua">${SP[g[0]].name} 손님</span><br>한 변이 <b>${n}칸</b>인 정사각형 바닥을 깔고 싶어요! 타일 몇 개가 필요해요?`;
+  $('#lcdL').textContent=rev?'한 변의 길이':'필요한 타일';$('#lcdU').textContent=rev?'칸':'개';
+  $('#disp').textContent='?';
+  $('#oPlay').hidden=false;$('#oRes').hidden=true;
+  O.limit=(has('clock')?40:30)*1000;O.t0=Date.now();
+  const bar=$('#pBar');keyHandler=press;
+  const tick=()=>{
+    const left=Math.max(0,O.limit-(Date.now()-O.t0))/1000,p=left*1000/O.limit;
+    bar.style.width=p*100+'%';bar.style.background=p>.5?'var(--ok)':p>.25?'var(--peach)':'var(--bad)';
+    $('#tipNow').textContent=`${Math.ceil(left)}초 · 팁 +${speedTip(left)*(fever?2:1)}원`;
+    if(p<.25&&!O.cur.worry){O.cur.worry=true;$('#guest').innerHTML=svgA(g[0],g[1],'worry')}
+    if(p<=0)judge(true);
+  };
+  tick();tm=setInterval(tick,100);
+}
+function press(k){
+  if(!O.cur||!tm)return;
+  if(k==='←'){O.input=O.input.slice(0,-1);beep('del')}
+  else if(k==='확인'){if(O.input)judge(false);return}
+  else if(O.input.length<3){O.input+=k;beep('key')}
+  $('#disp').textContent=O.input||'?';
+}
+function tileGrid(n){
+  const d=Math.min(.02,.8/(n*n));let s='';for(let i=0;i<n*n;i++)s+=`<i style="animation-delay:${(i*d).toFixed(3)}s"></i>`;
+  return `<div class="grid" style="grid-template-columns:repeat(${n},1fr)">${s}</div>`;
+}
+function judge(timeout){
+  stopTimer();keyHandler=null;
+  const c=O.cur,ok=!timeout&&Number(O.input)===c.ans,n=c.n;
+  const left=Math.max(0,O.limit-(Date.now()-O.t0))/1000,used=Math.max(1,Math.round((O.limit/1000)-left));
+  const fever=O.combo>=3;
+  let html,pay=0,st=0;
+  if(ok){
+    O.combo++;O.right++;S.best=Math.max(S.best,O.combo);
+    const base=15+n*2,tip=speedTip(left)*(fever?2:1),mult=1+Math.min(O.combo-1,10)*.1,late=S.day>=4;
+    pay=Math.round((base+tip)*mult*(late?.4:1));st=starsFor(used);
+    O.earned+=pay;S.dex[n]=(S.dex[n]||0)+1;
+    const title=used<=5?'번개 시공!':used<=12?'빠른 시공!':'시공 완료!';
+    const words=['최고예요!','완전 빨라요!','다음에 또 올게요~','바닥이 반짝반짝!','친구한테 소개할게요!'];
+    html=`<div class="result good"><div class="who">${svgA(c.g[0],c.g[1],'happy')}</div><h3>${title}</h3>${starHTML(st)}<p style="margin:0">"${words[Math.floor(Math.random()*words.length)]}"</p><p style="margin:0">${n} × ${n} = <b>${n*n}</b>개의 타일${c.rev?` → 한 변 <b>${n}</b>칸`:''}</p><div class="bonus"><span>기본 ${base}원</span><span>${used}초 · 팁 +${tip}원${fever?' (피버 ×2)':''}</span>${O.combo>=2?`<span>${O.combo}콤보 ×${mult.toFixed(1)}</span>`:''}${late?'<span>4일차부터 1단계 수입 ×0.4 · 2·3단계가 돈을 더 벌어요!</span>':''}</div>${tileGrid(n)}<button class="btn" id="nx">${O.i+1>=TOTAL?'영업 마감':'다음 손님'} (+${pay}원 받기)</button></div>`;
+    beep('ok');if(O.combo===3)setTimeout(()=>beep('fever'),350);
+  }else{
+    O.combo=0;S.wrong[n]=(S.wrong[n]||0)+1;
+    html=`<div class="result bad"><div class="who">${svgA(c.g[0],c.g[1],'sad')}</div><h3>${timeout?'손님이 기다리다 갔어요':'앗, 타일이 안 맞아요'}</h3>${starHTML(0)}<p style="margin:0">정답: ${n} × ${n} = <b>${n*n}</b>${c.rev?` → 한 변은 <b>${n}</b>칸`:''}</p>${tileGrid(n)}<p style="margin:0;color:var(--soft);font-size:15px">${n}²은 다음 손님 때 더 자주 나와요.</p><button class="btn" id="nx">${O.i+1>=TOTAL?'영업 마감':'다음 손님'}</button></div>`;
+    beep('bad');
+  }
+  O.log.push({n,rev:c.rev,sp:c.g[0],pay,st,ok});S.stars.push(st);
+  save();O.i++;
+  $('#oPlay').hidden=true;const r=$('#oRes');r.innerHTML=html;r.hidden=false;
+  const nx=$('#nx');nx.focus();
+  nx.onclick=()=>{if(pay)addMoney(pay,nx);save();setTimeout(nextGuest,pay?450:0);nx.disabled=true};
+}
+function endOrder(){
+  $('#oPlay').hidden=true;$('#queue').innerHTML='영업 마감';const r=$('#oRes');r.hidden=false;
+  const avg=O.log.length?(O.log.reduce((a,b)=>a+b.st,0)/O.log.length).toFixed(1):'0';
+  const rows=O.log.map((l,i)=>`<div class="rrow"><span>${i+1}</span><span>${SP[l.sp].name} · ${l.rev?`${l.n*l.n}개→한 변`:`한 변 ${l.n}칸`}</span><span style="color:#f5b400">${'★'.repeat(l.st)||'<span class="x">취소</span>'}</span><span class="m">${l.pay?l.pay.toLocaleString()+'원':'-'}</span></div>`).join('');
+  r.innerHTML=`<div style="display:grid;gap:16px;justify-items:center"><div class="receipt"><h3>${(S.name||'피타고라스 타일 공방').replace(/[<>&]/g,'')}</h3><p class="meta">${S.day}일차 영업 영수증 · 손님 ${TOTAL}명</p>${rows}<div class="rsum"><span>합계</span><span>${O.earned.toLocaleString()}원</span></div><div class="rrow" style="border:0"><span></span><span>오늘의 별점</span><span style="color:#f5b400">★ ${avg}</span><span class="m">${O.right}/${TOTAL} 성공</span></div></div>${goalText()?`<p style="margin:0;text-align:center">${goalText()}</p>`:''}<p style="margin:0;text-align:center;color:var(--soft)">다음 날은 1² ~ ${S.day+1<=1?10:S.day+1===2?15:20}²까지 손님이 와요.</p><div class="row" style="justify-content:center"><button class="btn" id="again">다음 날 영업</button><button class="btn ghost" data-go="home">가게로</button></div></div>`;
+  S.day++;save();hud();beep('fever');
+  $('#again').onclick=()=>{beep('key');startOrder()};
+}
+
+/* ---------- memory ---------- */
+let M={};
+function startMem(){
+  const pool=[...Array(17)].map((_,i)=>i+4).sort(()=>Math.random()-.5).slice(0,6);
+  const cards=pool.flatMap(n=>[{n,q:1},{n,q:0}]).sort(()=>Math.random()-.5);
+  M={cards,open:[],done:0,flips:0,t0:Date.now(),lock:false};
+  $('#mRes').hidden=true;
+  $('#mboard').innerHTML=cards.map((c,i)=>`<button type="button" class="card" data-i="${i}" aria-label="카드 ${i+1}"><div class="in"><div class="b"></div><div class="f ${c.q?'q':''}">${c.q?c.n+'²':c.n*c.n}</div></div></button>`).join('');
+  $('#mInfo').textContent='짝을 찾아요! 0/6';
+}
+$('#mboard').addEventListener('click',e=>{
+  const b=e.target.closest('.card');if(!b||M.lock||b.classList.contains('open')||b.classList.contains('done'))return;
+  b.classList.add('open');M.open.push(b);beep('key');
+  if(M.open.length<2)return;
+  M.flips++;const[a,c]=M.open.map(x=>M.cards[x.dataset.i]);
+  if(a.n===c.n&&a.q!==c.q){M.open.forEach(x=>{x.classList.remove('open');x.classList.add('done')});M.open=[];M.done++;beep('ok');$('#mInfo').textContent=`짝을 찾아요! ${M.done}/6`;if(M.done===6)endMem()}
+  else{M.lock=true;setTimeout(()=>{M.open.forEach(x=>x.classList.remove('open'));M.open=[];M.lock=false},800)}
+});
+function endMem(){
+  const sec=Math.round((Date.now()-M.t0)/1000);
+  const pay=30+Math.max(0,60-sec)+Math.max(0,(14-M.flips)*3);
+  const r=$('#mRes');r.hidden=false;
+  r.innerHTML=`<div class="summary"><h3 class="jua" style="font-size:28px">재료 정리 완료!</h3><div class="big">+${pay}원</div><p style="margin:0">${sec}초 · ${M.flips}번 뒤집기</p><div class="row" style="justify-content:center"><button class="btn mint" id="mAgain">다시 하기</button><button class="btn ghost" data-go="home">가게로</button></div></div>`;
+  addMoney(pay,r.querySelector('.big'));save();
+  $('#mAgain').onclick=startMem;
+}
+
+/* ---------- shop ---------- */
+const DECO=[
+  {id:'plant',name:'몬스테라 화분',price:1000,d:'가게 구석에 싱그러운 화분을 둬요.'},
+  {id:'lights',name:'알전구 줄',price:1300,d:'천장에 알록달록 알전구를 달아요.'},
+  {id:'gold',name:'황금 간판',price:2000,d:'간판이 황금색으로 반짝여요.'},
+  {id:'clock',name:'느긋한 벽시계',price:1600,d:'손님이 10초 더 기다려 줘요.'},
+  {id:'sofa',name:'핑크 소파',price:2500,d:'단골 곰 손님이 소파에서 쉬다 가요.'},
+  {id:'trophy',name:'제곱수 트로피',price:4000,d:'도감 마스터 10개 이상일 때 살 수 있어요.',need:10}
+];
+const XMAS=[
+  {id:'xmas',name:'크리스마스 벽지 세트',price:1500,lv:1,d:'초록 벽지, 사탕 지팡이 줄무늬, 눈 오는 창문, 가랜드, 간판 위 눈까지! 가게가 크리스마스 분위기로 바뀌어요.'},
+  {id:'tree',name:'크리스마스 트리',price:2500,lv:2,req:'xmas',reqName:'벽지 세트 먼저!',d:'반짝이는 별과 오너먼트를 단 커다란 트리를 가게에 세워요.'},
+  {id:'gifts',name:'트리 밑 선물 상자',price:3500,lv:3,d:'트리 아래에 알록달록 선물 상자를 쌓아요.',req:'tree',reqName:'트리 먼저!'}
+];
+const XGOAL=['xmas','tree','gifts','h_santa'];
+const WEAR=[
+  {id:'s_pink',kind:'shirt',val:'#ff8fa3',name:'딸기 셔츠',price:0},
+  {id:'s_mint',kind:'shirt',val:'#5cc9a7',name:'민트 셔츠',price:900},
+  {id:'s_lemon',kind:'shirt',val:'#ffd96a',name:'레몬 셔츠',price:900},
+  {id:'s_sky',kind:'shirt',val:'#9ad0ff',name:'하늘 셔츠',price:1100},
+  {id:'s_lav',kind:'shirt',val:'#c9b6ff',name:'라벤더 셔츠',price:1100},
+  {id:'h_ribbon',kind:'hat',val:'ribbon',name:'리본 핀',price:1200},
+  {id:'h_flower',kind:'hat',val:'flower',name:'꽃 핀',price:1200},
+  {id:'h_helmet',kind:'hat',val:'helmet',name:'시공 안전모',price:1800},
+  {id:'h_beret',kind:'hat',val:'beret',name:'화가 베레모',price:1800},
+  {id:'h_santa',kind:'hat',val:'santa',name:'산타 모자',price:5000,lv:4,req:'gifts',reqName:'선물 상자 먼저!'},
+  {id:'h_crown',kind:'hat',val:'crown',name:'제곱 왕관',price:5000,need:15,d:'도감 마스터 15개 이상'}
+];
+let tab='deco';
+$('#tabShop').onclick=()=>{tab='deco';renderShop()};$('#tabChar').onclick=()=>{tab='char';renderShop()};
+function renderShop(){
+  $('#tabShop').setAttribute('aria-selected',tab==='deco');$('#tabChar').setAttribute('aria-selected',tab==='char');
+  $('#dressRoom').hidden=tab!=='char';
+  if(tab==='deco'){
+    const santa=WEAR.find(w=>w.id==='h_santa');
+    const xc=[...XMAS,santa].map(it=>{
+      const own=has(it.id),lock=it.req&&!has(it.req);
+      const prev=it.kind?`<div style="width:70px;margin:auto">${svgA(S.owner,S.wear.shirt,'happy',true,'santa')}</div><p>캐릭터 꾸미기 탭에서 쓰고 벗을 수 있어요.</p>`:`<p>${it.d}</p>`;
+      return `<div class="item xm"><span class="lv">도전 ${it.lv}/4</span><h3>${it.name}</h3>${prev}<button class="btn ${own?'ghost':''}" data-buy="${it.id}" ${own||lock||S.money<it.price?'disabled':''}>${own?'보유 중':lock?`${it.price.toLocaleString()}원 · ${it.reqName}`:it.price.toLocaleString()+'원'}</button></div>`;
+    }).join('');
+    $('#items').innerHTML=`<div class="xhead"><span class="jua">크리스마스 컬렉션</span><span>12월 한정! 순서대로 하나씩 열리고, 갈수록 비싸져요. 마지막 산타 모자까지 모으면 크리스마스 완성! (${XGOAL.filter(has).length}/4)</span></div>`+xc+`<div class="xhead plain"><span class="jua">기본 인테리어</span></div>`+DECO.map(it=>{
+      const own=has(it.id),locked=it.need&&mastered()<it.need;
+      return `<div class="item"><h3>${it.name}</h3><p>${it.d}</p><button class="btn ${own?'ghost':'peach'}" data-buy="${it.id}" ${own||locked||S.money<it.price?'disabled':''}>${own?'보유 중':locked?`도감 ${it.need}개 필요`:it.price+'원'}</button></div>`;
+    }).join('');
+  }else{
+    $('#dressFace').innerHTML=meSVG();
+    $('#items').innerHTML=WEAR.map(it=>{
+      const own=it.price===0||has(it.id),locked=(it.need&&mastered()<it.need)||(it.req&&!has(it.req));
+      const on=S.wear[it.kind]===it.val;
+      const prev=it.kind==='shirt'?`<div class="sw" style="background:${it.val}"></div>`:`<div style="width:70px;margin:auto">${svgA(S.owner,S.wear.shirt,'happy',true,it.val)}</div>`;
+      let btn;
+      if(own)btn=`<button class="btn ${on?'ghost':'mint'}" data-wear="${it.id}">${on?(it.kind==='hat'?'벗기':'입는 중'):(it.kind==='hat'?'쓰기':'입기')}</button>`;
+      else btn=`<button class="btn peach" data-buy="${it.id}" ${locked||S.money<it.price?'disabled':''}>${locked?(it.req&&!has(it.req)?`${it.price.toLocaleString()}원 · ${it.reqName}`:`도감 ${it.need}개 필요`):it.price.toLocaleString()+'원'}</button>`;
+      return `<div class="item"><h3>${it.name}</h3>${prev}${btn}</div>`;
+    }).join('');
+  }
+}
+$('#items').addEventListener('click',e=>{
+  const b=e.target.closest('[data-buy]'),w=e.target.closest('[data-wear]');
+  if(b){const it=[...XMAS,...DECO,...WEAR].find(x=>x.id===b.dataset.buy);if(S.money>=it.price&&!has(it.id)&&!(it.req&&!has(it.req))){S.money-=it.price;S.owned.push(it.id);if(it.kind)S.wear[it.kind]=it.val;beep('coin');save();hud();renderShop()}}
+  if(w){const it=WEAR.find(x=>x.id===w.dataset.wear);if(it.kind==='hat')S.wear.hat=S.wear.hat===it.val?'':it.val;else S.wear.shirt=it.val;beep('key');save();renderShop()}
+});
+
+/* ---------- goal ---------- */
+function nextGoal(){
+  const x=XGOAL.find(id=>!has(id));if(x)return [...XMAS,...WEAR].find(i=>i.id===x);
+  const all=[...DECO,...WEAR].filter(it=>it.price>0&&!has(it.id)&&!(it.need&&mastered()<it.need)).sort((a,b)=>a.price-b.price);
+  return all[0];
+}
+function goalText(){const g=nextGoal();if(!g)return '';const d=g.price-S.money;return d>0?`<b>${g.name}</b>까지 ${d.toLocaleString()}원 남았어요!`:`<b>${g.name}</b>${((g.name.charCodeAt(g.name.length-1)-0xAC00)%28)?'을':'를'} 살 수 있어요! 상점에 가 보세요.`}
+function renderGoal(){
+  const el=$('#goal');if(!el)return;const g=nextGoal();
+  if(!g){el.hidden=true;return}el.hidden=false;
+  const p=Math.min(100,S.money/g.price*100),d=g.price-S.money;
+  const isx=XGOAL.includes(g.id),k=XGOAL.filter(has).length;el.classList.toggle('xm',isx);
+  el.innerHTML=`<span class="gt">${isx?`크리스마스 가게 만들기 ${k}/4 · 다음: ${g.name}`:`저금 목표 · ${g.name}`}</span><small>${d>0?`${d.toLocaleString()}원 남음`:'구매 가능!'}</small><div class="gb"><i style="width:${p}%"></i></div>${isx?`<span class="gs">${s2open()?'2단계 정원 의뢰, 3단계 출장 시공은 보상이 훨씬 커요! 열심히 풀면 크리스마스가 가까워져요.':'3일차까지 영업하면 2단계가 열려요. 2·3단계는 보상이 훨씬 커요!'}</span>`:''}`;
+}
+
+/* ---------- dex ---------- */
+function renderDex(){
+  $('#dexg').innerHTML=[...Array(20)].map((_,i)=>{const n=i+1,v=S.dex[n]||0;return `<div class="dexc ${v>=2?'master':v?'seen':''}"><span class="n">${n}²</span><span class="v">${v?n*n:'?'}</span></div>`}).join('');
+}
+
+/* ---------- stages ---------- */
+const s2open=()=>S.day>=4||S.key2;
+function renderStages(){
+  const g=S.garden||{},o2=s2open();
+  let h=`<h3>영업 단계</h3><div class="stage"><b>1</b><span><span class="jua">타일 주문</span> · 제곱수 익히기</span><span class="tag">영업 중</span></div>`;
+  if(o2)h+=`<div class="stage"><b>2</b><span><span class="jua">삼각형 정원 의뢰</span> · ${g.found?'피타고라스 비법 발견 완료!':'화단 넓이의 비밀'}</span><div class="acts"><button class="btn mint sm" data-go="garden">${g.found?'비법 다시 탐구':'의뢰 받기'}</button>${g.found?'<button class="btn sm" data-go="gprac">정원 영업</button>':''}</div></div>`;
+  else h+=`<div class="stage lock"><b>2</b><span><span class="jua">삼각형 정원 의뢰</span> · 3일차 영업을 마치면 열려요</span><button class="skip" id="keyBtn" type="button">선생님 열쇠</button></div><div class="keybox" id="keyBox" hidden><input id="keyIn" inputmode="numeric" placeholder="열쇠 번호" aria-label="선생님 열쇠 번호"><button class="btn ghost sm" id="keyOk" type="button">열기</button><span id="keyMsg" style="color:var(--soft);font-size:14px"></span></div>`;
+  if(g.found)h+=`<div class="stage"><b>3</b><span><span class="jua">출장 시공</span> · 사다리와 지름길</span><div class="acts"><button class="btn mint sm" data-go="trip">${S.s3?'출장 교육 다시':'출장 교육 받기'}</button>${S.s3?'<button class="btn sm" data-go="tprac">출장 영업</button>':''}</div></div>`;
+  else h+=`<div class="stage lock"><b>3</b><span><span class="jua">출장 시공</span> · 2단계 비법을 발견하면 열려요</span><span class="tag">잠김</span></div>`;
+  $('#stages').innerHTML=h;
+  if(!o2){
+    $('#keyBtn').onclick=()=>{$('#keyBox').hidden=false;$('#keyIn').focus()};
+    const tryKey=()=>{if($('#keyIn').value.trim()==='345'){S.key2=true;save();beep('fever');renderStages()}else{$('#keyMsg').textContent='번호가 달라요';beep('bad')}};
+    $('#keyOk').onclick=tryKey;$('#keyIn').onkeydown=e=>{if(e.key==='Enter')tryKey()};
+  }
+}
+
+/* ---------- garden figure ---------- */
+function garden(a,b,o){
+  o=o||{};
+  const P=pts=>pts.map(([x,y])=>`${x},${-y}`).join(' ');
+  const minX=-a-1,maxX=a+b+1,minY=-b-1,maxY=a+b+1,W=maxX-minX,H=maxY-minY,fs=Math.max(.42,W/15);
+  let s=`<svg viewBox="${minX} ${-maxY} ${W} ${H}" role="img" aria-label="세로 ${a}칸, 가로 ${b}칸 직각삼각형과 세 변 위의 정사각형 화단">`;
+  for(let x=minX;x<=maxX;x++)s+=`<path d="M${x} ${-maxY}V${-minY}" stroke="#a9cf9b" stroke-width=".035"/>`;
+  for(let y=minY;y<=maxY;y++)s+=`<path d="M${minX} ${-y}H${maxX}" stroke="#a9cf9b" stroke-width=".035"/>`;
+  const sq=(pts,fill)=>`<polygon points="${P(pts)}" fill="${fill}" stroke="${L}" stroke-width=".08" stroke-linejoin="round"/>`;
+  const lab=(x,y,t,v,col)=>`<text x="${x}" y="${-y}" font-family="Jua" font-size="${fs}" text-anchor="middle" fill="${col}" paint-order="stroke" stroke="#fff" stroke-width="${fs*.22}">${t}${v===true||v===undefined?'':`<tspan x="${x}" dy="${fs*1.05}" font-size="${fs*.85}">${v}${typeof v==='number'?'개':''}</tspan>`}</text>`;
+  if(o.A!==undefined)s+=sq([[0,0],[0,a],[-a,a],[-a,0]],'rgba(255,143,163,.55)');
+  if(o.B!==undefined)s+=sq([[0,0],[b,0],[b,-b],[0,-b]],'rgba(92,201,167,.55)');
+  if(o.C!==undefined)s+=sq([[0,a],[b,0],[a+b,b],[a,a+b]],'rgba(255,201,139,.8)');
+  if(o.tris)[[[b,0],[a+b,0],[a+b,b]],[[a+b,b],[a+b,a+b],[a,a+b]],[[a,a+b],[0,a+b],[0,a]]].forEach(t=>s+=`<polygon points="${P(t)}" fill="rgba(201,182,255,.75)" stroke="#8a6fd6" stroke-width=".07"/>`);
+  s+=`<polygon points="${P([[0,0],[b,0],[0,a]])}" fill="${o.tris?'rgba(201,182,255,.75)':'#fff4d6'}" stroke="${L}" stroke-width=".12" stroke-linejoin="round"/>`;
+  s+=`<path d="M.32 0V-.32H0" fill="none" stroke="${L}" stroke-width=".06"/>`;
+  if(o.pieces){
+    [[[0,a],[b,0],[b,a]],[[b,0],[a+b,b],[b,b]],[[a+b,b],[a,a+b],[a,b]],[[a,a+b],[0,a],[a,a]]].forEach(t=>s+=`<polygon points="${P(t)}" fill="rgba(201,182,255,.85)" stroke="#8a6fd6" stroke-width=".07" stroke-linejoin="round"/>`);
+    if(b!==a)s+=`<polygon points="${P([[a,a],[b,a],[b,b],[a,b]])}" fill="#ffe27a" stroke="#c9a100" stroke-width=".08"/>`;
+  }
+  if(o.cut)s+=`<path d="M0 ${-a}H${b}M${b} 0V${-b}M${a+b} ${-b}H${a}M${a} ${-(a+b)}V${-a}" stroke="#ff4f73" stroke-width=".1" stroke-dasharray=".3 .18" fill="none"/>`;
+  if(o.frame)s+=`<rect x="0" y="${-(a+b)}" width="${a+b}" height="${a+b}" fill="none" stroke="#ff4f73" stroke-width=".14" stroke-dasharray=".35 .2"/>`;
+  if(o.A!==undefined)s+=lab(-a/2,a/2+fs*.2,'A',o.A,'#c2435d');
+  if(o.B!==undefined)s+=lab(b/2,-b/2+fs*.2,'B',o.B,'#237a5f');
+  if(o.C!==undefined)s+=o.pieces?`<text x="${a}" y="${-(a+b)-.2}" font-family="Jua" font-size="${fs*.9}" text-anchor="middle" fill="#a8641c" paint-order="stroke" stroke="#fff" stroke-width="${fs*.22}">C ${o.C}${typeof o.C==='number'?'개':''}</text>`:lab((a+b)/2+.2,(a+b)/2+.6,'C',o.C,'#a8641c');
+  if(o.abc){const t=(x,y,tx,anc)=>`<text x="${x}" y="${-y}" font-family="Jua" font-size="${fs*1.1}" text-anchor="${anc}" fill="#ff4f73" paint-order="stroke" stroke="#fff" stroke-width="${fs*.25}">${tx}</text>`,n=Math.hypot(a,b);
+    s+=t(-.25,a/2-fs*.35,'a','end')+t(b/2,-fs*1.15,'b','middle')+t(b/2+a/n*.45,a/2+b/n*.45,'c','start');}
+  if(o.legs!==false){
+    s+=`<text x="${-.15}" y="${-a/2}" font-family="Jua" font-size="${fs*.75}" text-anchor="end" fill="${L}" paint-order="stroke" stroke="#fff" stroke-width="${fs*.2}" ${o.A!==undefined?'style="display:none"':''}>${a}칸</text>`;
+    s+=`<text x="${b/2}" y="${fs*.85}" font-family="Jua" font-size="${fs*.75}" text-anchor="middle" fill="${L}" paint-order="stroke" stroke="#fff" stroke-width="${fs*.2}" ${o.B!==undefined?'style="display:none"':''}>${b}칸</text>`;
+  }
+  return s+'</svg>';
+}
+
+/* ---------- garden discovery ---------- */
+const GQ=[[2,3,'dog','#b9e5c6'],[2,2,'penguin','#ffd96a'],[2,4,'fox','#ffb3c1']];
+let G={};
+function questSteps(a,b,sp,sh,k){
+  const A=a*a,B=b*b,T=a*b/2,d=b-a,Q=d*d,C=A+B,face=svgA(sp,sh,'normal',false,'flower'),nm=SP[sp].name;
+  const st=[
+    {face,say:`<span class="jua">${nm} 손님</span><br>"우리 집 정원에 <b>직각삼각형</b> 산책로를 냈어요. 세로 ${a}칸, 가로 ${b}칸! 세 변에 딱 붙여서 <b>정사각형 화단 3개</b>를 만들어 주세요~"`,fig:[a,b,{}],act:'next'},
+    {say:k?`화단 A부터! 한 변이 ${a}칸이야.`:`좋아, 하나씩 해 보자. 먼저 세로 변에 붙는 화단 <b>A</b>. 한 변이 ${a}칸이니까 타일이 몇 개 필요할까?`,fig:[a,b,{A:'?'}],act:'input',ans:A,label:'화단 A 타일',hint:`${a} × ${a}를 계산해 봐.`},
+    {say:`이번엔 가로 변에 붙는 화단 <b>B</b>. 한 변이 ${b}칸이야.`,fig:[a,b,{A,B:'?'}],act:'input',ans:B,label:'화단 B 타일',hint:`${b} × ${b}를 계산해 봐.`},
+    {say:k?`이제 비스듬한 화단 <b>C</b>. 이번에도 보조선을 그어서 잘라 보자!`:`마지막으로 제일 긴 변에 붙는 화단 <b>C</b>. 그런데… 비스듬해서 타일이 칸에 딱딱 안 맞네? 이럴 땐 선배의 비법, <b>타일 자르기</b>! 화단 C 안에 보조선을 그어 보자.`,fig:[a,b,{A,B,C:'?'}],act:'btn',btn:'보조선 긋기'},
+    {say:`보조선을 그었더니 화단 C가 보라색 <b>직각삼각형 4개</b>${d?'와 가운데 노란 <b>작은 정사각형</b> 1개':''}로 나뉘었어! 삼각형은 모두 산책로랑 똑같은 모양이야.<br>삼각형 하나에는 타일 몇 개만큼의 넓이가 있을까? (가로 ${b}, 세로 ${a}인 직사각형의 <b>절반</b>!)`,fig:[a,b,{A,B,C:'?',cut:1,pieces:1}],act:'input',ans:T,label:'삼각형 하나',hint:`${a} × ${b} ÷ 2를 계산해 봐.`}
+  ];
+  if(d)st.push({say:`가운데 노란 정사각형도 보여? 한 변은 ${b} − ${a} = <b>${d}칸</b>이야. 타일이 몇 개 들어갈까?`,fig:[a,b,{A,B,C:'?',cut:1,pieces:1}],act:'input',ans:Q,label:'가운데 정사각형',hint:`${d} × ${d}를 계산해 봐.`});
+  else st.push({say:`어? 이번엔 <b>가운데 정사각형이 없어!</b> 세로와 가로가 둘 다 ${a}칸으로 같아서, 삼각형 4개가 빈틈없이 딱 맞물렸거든. (${b} − ${a} = 0칸)`,fig:[a,b,{A,B,C:'?',cut:1,pieces:1}],act:'next'});
+  st.push({say:d?`그럼 화단 C = 삼각형 4개 + 가운데 정사각형<br>= 4 × ${T} + ${Q} = ?`:`그럼 화단 C = 삼각형 4개<br>= 4 × ${T} = ?`,fig:[a,b,{A,B,C:'?',cut:1,pieces:1}],act:'input',ans:C,label:'화단 C 타일',hint:d?`4 × ${T} = ${4*T}이니까 ${4*T} + ${Q}를 계산해 봐.`:`4 × ${T}를 계산해 봐.`});
+  st.push({face:svgA(sp,sh,'happy',false,'flower'),say:`<span class="jua">${nm} 손님</span><br>"와, 화단 C에는 타일이 <b>${C}개</b>나 들어가네요! 정원이 예뻐졌어요~"<br>정원 장부에 적어 둘게!`,fig:[a,b,{A,B,C}],act:'record',row:{a,b,A,B,C}});
+  return st;
+}
+function buildGarden(){
+  let st=[{say:`어, 사장님! 요즘 소문 듣고 <b>정원 손님</b>들이 찾아와. 정원에 직각삼각형 산책로를 내고, 세 변에 정사각형 화단을 붙여 달래. 화단마다 타일이 몇 개 드는지 계산해서 <b>정원 장부</b>에 적어 두자. 뭔가 비밀이 숨어 있을지도…?`,act:'next'}];
+  GQ.forEach(([a,b,sp,sh],k)=>st=st.concat(questSteps(a,b,sp,sh,k)));
+  st.push({say:`정원 장부를 잘 봐! 세 정원의 화단 A, B, C 타일 수를 적어 뒀어.<br>A, B, C 사이에 어떤 <b>규칙</b>이 보여?`,act:'choice',choices:['A + B = C','A × B = C','C − A = A','A + B + 1 = C'],ans:'A + B = C'});
+  st.push({say:`맞아!! 작은 두 화단의 타일을 <b>합치면</b> 큰 화단 C랑 똑같아! 가운데 정사각형이 있든 없든, 세 정원 모두 그래.<br>정말 언제나 그럴까? 새 손님으로 확인해 보자.`,act:'next'});
+  const a=4,b=4,face=svgA('bunny','#c9b6ff','normal',false,'flower');
+  st.push({face,say:`<span class="jua">토끼 손님</span><br>"세로 4칸, 가로 4칸 산책로예요! 화단 C에 타일이 몇 개 드는지 먼저 알려 주세요!"`,fig:[a,b,{A:16,B:16,C:'?'}],act:'next'});
+  st.push({say:`방금 찾은 규칙으로 <b>예측</b>해 보자. A = 4 × 4 = 16, B = 4 × 4 = 16. 그럼 C는?`,fig:[a,b,{A:16,B:16,C:'?'}],act:'input',ans:32,label:'예측한 C',hint:'A + B를 계산해 봐.'});
+  st.push({say:`정말 32개일까? 보조선으로 잘라서 확인해 보자!`,fig:[a,b,{A:16,B:16,C:'?'}],act:'btn',btn:'보조선으로 확인'});
+  st.push({say:`삼각형 하나 4 × 4 ÷ 2 = 8개, 4개면 32개. 두 변이 같으니 가운데 정사각형은 없고!<br>화단 C = <b>32개</b>. 예측이 딱 맞았어!`,fig:[a,b,{A:16,B:16,C:32,cut:1,pieces:1}],act:'record',row:{a,b,A:16,B:16,C:32}});
+  st.push({say:`잠깐! 이 비밀을 수학자처럼 정확하게 정리해 보자.<br>직각삼각형에서 직각을 낀 두 변의 길이를 <b>a</b>, <b>b</b>라고 하고, 직각의 맞은편에 있는 가장 긴 변의 길이를 <b>c</b>라고 하자. 가장 긴 변 c는 <b>빗변</b>이라고 불러.`,fig:[3,4,{abc:1,legs:false}],act:'next'});
+  st.push({say:`화단 A는 한 변이 a인 정사각형이니까 넓이가 <b>a²</b>, 화단 B는 <b>b²</b>, 빗변에 붙은 화단 C는 <b>c²</b>이야.<br>그러니까 우리가 찾은 A + B = C는 바로…<br><span class="jua" style="font-size:30px;color:var(--pink)">a² + b² = c²</span>`,fig:[3,4,{A:'a²',B:'b²',C:'c²',legs:false}],act:'next'});
+  st.push({say:`이게 바로 <b>피타고라스 정리</b>야!<br>"직각삼각형에서 <b>빗변의 길이의 제곱</b>은 나머지 <b>두 변의 길이의 제곱의 합</b>과 같다."<br>단, 꼭 <b>직각삼각형</b>일 때만 성립해. 문제를 풀 땐 직각이 어디 있는지, 빗변이 어느 변인지부터 찾자!`,fig:[3,4,{abc:1,legs:false}],act:'next'});
+  st.push({say:`바로 써 볼까? 세로 a = 3칸, 가로 b = 4칸인 직각삼각형이야. a² + b² = ?`,fig:[3,4,{abc:1,legs:false}],act:'input',ans:25,label:'3² + 4²',hint:'3² = 9, 4² = 16을 더해 봐.'});
+  st.push({say:`c² = 25. 그럼 빗변 c는 몇 칸일까? 제곱해서 25가 되는 수를 찾아봐!`,fig:[3,4,{abc:1,legs:false}],act:'input',ans:5,label:'빗변 c',unit:'칸',hint:'□ × □ = 25인 □는?'});
+  st.push({say:`정답, 빗변은 <b>5칸</b>! 넓이로 찾은 비밀로 <b>길이</b>까지 구할 수 있게 됐어. 이게 다음 단계인 출장 시공의 핵심 기술이야.`,fig:[3,4,{abc:1,legs:false,C:25}],act:'next'});
+  st.push({act:'secret'});
+  return st;
+}
+function startGarden(){
+  S.garden=S.garden||{found:false};
+  G={step:0,rows:[],steps:buildGarden()};
+  gRender();
+}
+function ledger(){
+  if(!G.rows.length){$('#gLed').innerHTML='';return}
+  const f=G.found;
+  $('#gLed').innerHTML=`<table class="gled"><caption>정원 장부</caption><thead><tr><th>산책로</th><th>화단 A</th><th>화단 B</th><th>화단 C</th>${f?'<th>A + B</th>':''}</tr></thead><tbody>${G.rows.map(r=>`<tr><td>${r.a}칸 · ${r.b}칸</td><td class="aa"><b>${r.A}</b></td><td class="ba"><b>${r.B}</b></td><td class="ca"><b>${r.C}</b></td>${f?`<td><b>${r.A+r.B}</b></td>`:''}</tr>`).join('')}</tbody></table>`;
+}
+function gRender(){
+  const st=G.steps[G.step],a=$('#gAct'),nx=$('#gNext');
+  a.innerHTML='';nx.innerHTML='';keyHandler=null;a.onclick=null;
+  $('#gHead').textContent=G.mode==='trip'?'출장 시공 교육':`삼각형 정원 의뢰${G.rows.length<3?` · 정원 ${Math.min(G.rows.length+1,3)}/3`:''}`;
+  if(st.act==='secret'){
+    G.found=true;$('#gFace').innerHTML=bearSVG();
+    $('#gText').innerHTML=`축하해, 사장님! 옛날 그리스의 수학자 <b>피타고라스</b>도 이 비밀을 알고 있었대. 그래서 이 규칙을 <b>피타고라스 정리</b>라고 불러.`;
+    $('#gFig').innerHTML=`<div class="secret"><span class="jua" style="font-size:20px">피타고라스 비법서</span><div class="eq">A + B = C</div><p>직각삼각형에서 직각을 낀 두 변 위 정사각형의 넓이를 더하면, 빗변 위 정사각형의 넓이와 같다.</p><div class="eq" style="font-size:clamp(28px,6vw,44px)">a² + b² = c²</div><p style="font-size:15px">a, b: 직각을 낀 두 변의 길이 · c: 가장 긴 변(빗변)의 길이</p></div>`;
+    $('#gFig').hidden=false;
+    if(!S.garden.found){S.garden.found=true;save();nx.innerHTML=`<button class="btn" id="gDone">비법 발견 보상 +800원</button>`;$('#gDone').onclick=()=>{addMoney(800,$('#gDone'));save();$('#gDone').disabled=true;setTimeout(()=>show('home'),900)}}
+    else nx.innerHTML=`<button class="btn" data-go="home">가게로</button>`;
+    beep('fever');ledger();return;
+  }
+  $('#gFace').innerHTML=st.face||bearSVG();
+  $('#gText').innerHTML=st.say;
+  $('#gFig').hidden=!(st.fig||st.html);if(st.fig)$('#gFig').innerHTML=garden(...st.fig);else if(st.html)$('#gFig').innerHTML=st.html;
+  ledger();
+  const go=()=>{beep('key');G.step++;gRender()};
+  if(st.act==='next')nx.innerHTML=`<button class="btn" id="gN">다음</button>`,$('#gN').onclick=go;
+  if(st.act==='tripend'){nx.innerHTML=`<button class="btn" id="gN">출장 영업 시작!</button>`;$('#gN').onclick=()=>{const first=!S.s3;S.s3=true;S.tpSess=0;save();beep('ok');if(first)addMoney(500,$('#gN'));setTimeout(()=>show('tprac'),first?700:0)}}
+  if(st.act==='btn')a.innerHTML=`<div class="row" style="justify-content:center"><button class="btn mint" id="gB">${st.btn}</button></div>`,$('#gB').onclick=()=>{beep('tile');G.step++;gRender()};
+  if(st.act==='record'){
+    nx.innerHTML=`<button class="btn" id="gN">장부에 적기${S.garden.found?'':' (+300원)'}</button>`;
+    $('#gN').onclick=()=>{G.rows.push(st.row);if(!S.garden.found)addMoney(300,$('#gN'));save();beep('ok');G.step++;gRender()};
+  }
+  if(st.act==='choice'){
+    a.innerHTML=`<div class="choices">${[...st.choices].sort(()=>Math.random()-.5).map(c=>`<button class="btn ghost" data-c="${c}">${c}</button>`).join('')}</div>`;
+    a.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+      if(c===st.ans){beep('ok');G.step++;gRender();return}
+      beep('bad');b.disabled=true;const r=G.rows[0];
+      const why={'A × B = C':`첫 번째 정원을 봐. ${r.A} × ${r.B} = ${r.A*r.B}인데 C는 ${r.C}야.`,'C − A = A':`첫 번째 정원을 봐. ${r.C} − ${r.A} = ${r.C-r.A}인데 A는 ${r.A}야.`,'A + B + 1 = C':`첫 번째 정원을 봐. ${r.A} + ${r.B} + 1 = ${r.A+r.B+1}인데 C는 ${r.C}야.`}[c];
+      $('#gText').innerHTML=`음, 그건 아닌 것 같아. ${why}<br>다른 규칙을 찾아볼까?`};
+  }
+  if(st.act==='input'){
+    let inp='';
+    a.innerHTML=`<div class="reg"><div class="lcd"><small>${st.label}</small><span id="gDisp">?</span><small>${st.unit===undefined?'개':st.unit}</small></div><div id="gKeys"></div></div>`;
+    const k=v=>{
+      if(v==='←'){inp=inp.slice(0,-1);beep('del')}
+      else if(v==='확인'){if(!inp)return;if(Number(inp)===st.ans){beep('ok');G.step++;gRender();return}beep('bad');$('#gText').innerHTML=st.say+`<br><span style="color:var(--bad)">앗, 다시 생각해 봐! 힌트: ${st.hint}</span>`;inp='';const d=$('#gDisp');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}
+      else if(inp.length<3){inp+=v;beep('key')}
+      $('#gDisp').textContent=inp||'?';
+    };
+    keypad($('#gKeys'),k);keyHandler=k;
+  }
+}
+
+/* ---------- garden practice ---------- */
+const GPT=5;let GP={};
+function gpPlan(){
+  const r=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+  const T=[[3,4,5],[4,3,5],[6,8,10],[5,12,13],[12,5,13]][r(0,4)];
+  return [{k:'legs',a:r(1,3),b:r(2,4)},{k:'ab',a:r(2,5),b:r(3,7)},{k:'legs',a:r(3,6),b:r(4,8)},{k:'ca',a:r(2,6),b:r(3,8)},{k:'len',a:T[0],b:T[1],c:T[2]}];
+}
+function startGP(){GP={i:0,earned:0,combo:0,right:0,plan:gpPlan()};keypad($('#gpKeys'),gpPress);gpNext()}
+function gpNext(){
+  stopTimer();keyHandler=null;
+  if(GP.i>=GPT)return gpEnd();
+  const q=GP.plan[GP.i],{a,b}=q,A=a*a,B=b*b,C=A+B,g=GUESTS[Math.floor(Math.random()*GUESTS.length)];
+  let say,fig,ans,lab='화단 C 타일',unit='개';
+  if(q.k==='legs'){say=`세로 <b>${a}칸</b>, 가로 <b>${b}칸</b>인 직각삼각형 산책로예요. 가장 긴 변에 붙일 화단 C에는 타일이 몇 개 필요해요?`;fig={C:'?'};ans=C}
+  if(q.k==='ab'){say=`화단 A에 타일 <b>${A}개</b>, 화단 B에 <b>${B}개</b>를 깔았어요. 화단 C에는 몇 개가 필요하죠?`;fig={A,B,C:'?',legs:false};ans=C}
+  if(q.k==='ca'){say=`화단 C에 타일 <b>${C}개</b>, 화단 A에 <b>${A}개</b>가 들어갔대요. 그럼 화단 B에는 몇 개?`;fig={A,B:'?',C,legs:false};ans=B;lab='화단 B 타일'}
+  if(q.k==='len'){say=`세로 <b>${a}칸</b>, 가로 <b>${b}칸</b> 산책로의 <b>가장 긴 변</b>은 몇 칸일까요? (힌트: 화단 C의 타일 수를 먼저!)`;fig={C:'?'};ans=q.c;lab='가장 긴 변';unit='칸'}
+  GP.cur={q,ans,g,A,B,C};GP.input='';
+  $('#gpNo').textContent=GP.i+1;$('#gpCombo').textContent=GP.combo>=2?`${GP.combo} 콤보!`:'';
+  $('#gpGuest').innerHTML=svgA(g[0],g[1],'normal',false,'flower');
+  $('#gpBub').innerHTML=`<span class="jua">${SP[g[0]].name} 손님</span><br>${say}`;
+  $('#gpFig').innerHTML=garden(a,b,fig);
+  $('#gpL').textContent=lab;$('#gpU').textContent=unit;$('#gpDisp').textContent='?';
+  $('#gpPlay').hidden=false;$('#gpRes').hidden=true;
+  GP.limit=(has('clock')?50:40)*1000;GP.t0=Date.now();keyHandler=gpPress;
+  const tick=()=>{const left=Math.max(0,GP.limit-(Date.now()-GP.t0))/1000,p=left*1000/GP.limit;const bar=$('#gpBar');bar.style.width=p*100+'%';bar.style.background=p>.5?'var(--ok)':p>.25?'var(--peach)':'var(--bad)';$('#gpTip').textContent=`${Math.ceil(left)}초 · 팁 +${Math.round(left*5)}원`;if(p<=0)gpJudge(true)};
+  tick();tm=setInterval(tick,100);
+}
+function gpPress(k){
+  if(!GP.cur||!tm)return;
+  if(k==='←'){GP.input=GP.input.slice(0,-1);beep('del')}
+  else if(k==='확인'){if(GP.input)gpJudge(false);return}
+  else if(GP.input.length<3){GP.input+=k;beep('key')}
+  $('#gpDisp').textContent=GP.input||'?';
+}
+function gpJudge(timeout){
+  stopTimer();keyHandler=null;
+  const c=GP.cur,ok=!timeout&&Number(GP.input)===c.ans,{q,A,B,C}=c,left=Math.max(0,GP.limit-(Date.now()-GP.t0))/1000;
+  const sol=q.k==='len'?`${q.a}² + ${q.b}² = ${A} + ${B} = ${C} = ${q.c}² → 가장 긴 변은 <b>${q.c}칸</b>`:q.k==='ca'?`B = C − A = ${C} − ${A} = <b>${B}</b>`:`C = A + B = ${A} + ${B} = <b>${C}</b>`;
+  let pay=0,html;
+  if(ok){GP.combo++;GP.right++;pay=Math.round((120+Math.round(left*5))*(1+Math.min(GP.combo-1,5)*.1));GP.earned+=pay;
+    html=`<div class="result good"><div class="who">${svgA(c.g[0],c.g[1],'happy',false,'flower')}</div><h3>정원 완성!</h3><p style="margin:0">${sol}</p><div class="gfig" style="width:100%">${garden(q.a,q.b,{A,B,C})}</div><button class="btn" id="gpN">${GP.i+1>=GPT?'영업 마감':'다음 손님'} (+${pay}원 받기)</button></div>`;beep('ok')}
+  else{GP.combo=0;html=`<div class="result bad"><div class="who">${svgA(c.g[0],c.g[1],'sad',false,'flower')}</div><h3>${timeout?'손님이 기다리다 갔어요':'앗, 계산이 달라요'}</h3><p style="margin:0">${sol}</p><div class="gfig" style="width:100%">${garden(q.a,q.b,{A,B,C})}</div><button class="btn" id="gpN">${GP.i+1>=GPT?'영업 마감':'다음 손님'}</button></div>`;beep('bad')}
+  GP.i++;$('#gpPlay').hidden=true;const r=$('#gpRes');r.innerHTML=html;r.hidden=false;
+  const nb=$('#gpN');nb.focus();nb.onclick=()=>{nb.disabled=true;if(pay){addMoney(pay,nb);save()}setTimeout(gpNext,pay?450:0)};
+}
+function gpEnd(){
+  $('#gpPlay').hidden=true;const r=$('#gpRes');r.hidden=false;
+  r.innerHTML=`<div class="summary"><div style="width:110px">${meSVG()}</div><h3 class="jua" style="font-size:28px">정원 영업 끝!</h3><div class="big">+${GP.earned.toLocaleString()}원</div><p style="margin:0">${GPT}건 중 ${GP.right}건 성공</p><div class="row" style="justify-content:center"><button class="btn" id="gpA">한 번 더</button><button class="btn ghost" data-go="home">가게로</button></div></div>`;
+  beep('fever');$('#gpA').onclick=startGP;
+}
+
+/* ---------- stage 3: trips ---------- */
+const JT={
+  ladder:{u:'m',unk:'c',or:'tall',txt:j=>`벽에서 <b>${j.h}m</b> 떨어진 곳에 사다리를 세워서 높이 <b>${j.v}m</b>인 창문에 닿게 하고 싶어요. 사다리 길이는 몇 m여야 하죠?`},
+  ladderv:{u:'m',unk:'v',or:'tall',txt:j=>`길이 <b>${j.c}m</b>인 사다리를 벽에서 <b>${j.h}m</b> 떨어진 곳에 세웠어요. 사다리 끝은 땅에서 몇 m 높이에 닿을까요?`},
+  park:{u:'m',unk:'c',or:'wide',txt:j=>`가로 <b>${j.h}m</b>, 세로 <b>${j.v}m</b>인 직사각형 공원을 대각선으로 가로지르는 지름길을 내려고 해요. 지름길은 몇 m일까요?`},
+  parkh:{u:'m',unk:'h',or:'wide',txt:j=>`직사각형 공원의 대각선 지름길이 <b>${j.c}m</b>, 공원 세로가 <b>${j.v}m</b>예요. 공원의 가로는 몇 m일까요?`},
+  ramp:{u:'m',unk:'c',or:'wide',txt:j=>`높이 <b>${j.v}m</b>인 무대에 수평 거리 <b>${j.h}m</b>짜리 경사로를 놓으려고 해요. 경사로 판자는 몇 m여야 하죠?`},
+  cable:{u:'m',unk:'c',or:'tall',txt:j=>`높이 <b>${j.v}m</b> 깃대 꼭대기에서, 깃대 밑동으로부터 <b>${j.h}m</b> 떨어진 땅까지 줄을 매려고 해요. 줄은 몇 m 필요할까요?`},
+  kite:{u:'m',unk:'v',or:'tall',txt:j=>`연줄을 <b>${j.c}m</b> 풀었더니 연이 수평으로 <b>${j.h}m</b> 떨어진 곳 바로 위에 떴어요. 연은 땅에서 몇 m 높이에 있을까요?`},
+  tv:{u:'cm',unk:'c',or:'wide',txt:j=>`가로 <b>${j.h}cm</b>, 세로 <b>${j.v}cm</b>인 태블릿 화면이에요. 화면 대각선의 길이는 몇 cm일까요?`}
+};
+function mkJob(t,[x,y,c]){const lo=Math.min(x,y),hi=Math.max(x,y),o=JT[t].or;return o==='tall'?{t,h:lo,v:hi,c}:{t,h:hi,v:lo,c}}
+const jobAns=j=>j[JT[j.t].unk];
+function jobFig(j){
+  const base=j.t.replace(/[vh]$/,''),{h,v,c}=j,u=JT[j.t].u,unk=JT[j.t].unk;
+  const k=Math.min(210/h,140/v),x0=46,y0=188,X=x0+h*k,Y=y0-v*k,s2=`stroke="${L}" stroke-width="2.5" stroke-linejoin="round"`;
+  let s=`<svg viewBox="0 0 340 236" role="img" aria-label="직각삼각형 출장 현장 그림">`;
+  s+=`<rect width="340" height="${y0}" fill="${base==='tv'?'#fdf1e4':'#d6efff'}"/><rect y="${y0}" width="340" height="${236-y0}" fill="${base==='park'||base==='kite'||base==='cable'?'#bfe3a6':'#e8cf9f'}"/>`;
+  if(base!=='tv')s+=`<circle cx="300" cy="34" r="16" fill="#ffd96a"/><ellipse cx="90" cy="34" rx="22" ry="9" fill="#fff"/>`;
+  if(base==='ladder'){
+    s+=`<rect x="${X}" y="${Y-16}" width="40" height="${y0-Y+16}" fill="#f2b9a0" ${s2}/><rect x="${X+8}" y="${Y-12}" width="24" height="16" rx="3" fill="#bfe3ff" ${s2} stroke-width="2"/>`;
+    const n=Math.max(4,Math.round(Math.hypot(h,v)*1.2));let r='';for(let i=1;i<n;i++){const px=x0+(X-x0)*i/n,py=y0+(Y-y0)*i/n;r+=`<path d="M${px-5} ${py-3}l10 6" stroke="#a0522d" stroke-width="3"/>`}
+    s+=`<path d="M${x0} ${y0}L${X} ${Y}" stroke="#c97b3c" stroke-width="7" stroke-linecap="round"/>${r}`;
+  }
+  if(base==='ramp')s+=`<rect x="${X}" y="${Y}" width="50" height="${y0-Y}" fill="#ffc98b" ${s2}/><polygon points="${x0},${y0} ${X},${y0} ${X},${Y}" fill="#d9b48a" ${s2}/>`;
+  if(base==='cable')s+=`<rect x="${X-4}" y="${Y}" width="8" height="${y0-Y}" fill="#8a6f60"/><path d="M${X+4} ${Y+2}h26l-6 9 6 9h-26z" fill="#ff8fa3" ${s2} stroke-width="1.5"/><path d="M${x0} ${y0}L${X} ${Y}" stroke="#4a3428" stroke-width="3"/><circle cx="${x0}" cy="${y0}" r="4" fill="${L}"/>`;
+  if(base==='kite')s+=`<path d="M${X} ${Y}V${y0}" stroke="#ff4f73" stroke-width="2" stroke-dasharray="6 4"/><path d="M${x0} ${y0-14}L${X} ${Y}" stroke="${L}" stroke-width="1.8"/><polygon points="${X},${Y-16} ${X+12},${Y} ${X},${Y+18} ${X-12},${Y}" fill="#ff8fa3" ${s2} stroke-width="2"/><path d="M${X} ${Y+18}q6 10 -2 18" stroke="${L}" fill="none" stroke-width="1.5"/><circle cx="${x0}" cy="${y0-24}" r="8" fill="#ffdca8" ${s2} stroke-width="2"/><path d="M${x0-7} ${y0}q7-18 14 0z" fill="#9ad0ff" ${s2} stroke-width="2"/>`;
+  if(base==='park'){s+=`<rect x="${x0}" y="${Y}" width="${X-x0}" height="${y0-Y}" fill="#9ed98a" ${s2}/><path d="M${x0} ${y0}L${X} ${Y}" stroke="#f3e0b5" stroke-width="9" stroke-linecap="round"/>`;[[.2,.3],[.75,.75],[.12,.75],[.85,.25]].forEach(([fx,fy])=>s+=`<circle cx="${x0+(X-x0)*fx}" cy="${Y+(y0-Y)*fy}" r="7" fill="#3dbb85"/>`)}
+  if(base==='tv')s+=`<rect x="${x0-6}" y="${Y-6}" width="${X-x0+12}" height="${y0-Y+12}" rx="10" fill="#4a3428"/><rect x="${x0}" y="${Y}" width="${X-x0}" height="${y0-Y}" fill="#2f3a52"/><path d="M${x0} ${y0}L${X} ${Y}" stroke="#ffd96a" stroke-width="3" stroke-dasharray="8 5"/>`;
+  if(base!=='tv'&&base!=='park'&&base!=='ladder'&&base!=='ramp')s+=`<path d="M${x0} ${y0}H${X}" stroke="${L}" stroke-width="2"/>`;
+  s+=`<path d="M${X-10} ${y0}V${y0-10}H${X}" fill="none" stroke="${L}" stroke-width="1.6"/>`;
+  const lab=(x,y,t,anc,q)=>`<text x="${x}" y="${y}" text-anchor="${anc}" font-family="Jua" font-size="17" fill="${q?'#ff4f73':L}" paint-order="stroke" stroke="#fff" stroke-width="4">${t}</text>`;
+  const T=(key,val)=>unk===key?'?':`${val}${u}`;
+  const by=base==='tv'?y0+28:y0+26;
+  s+=`<path d="M${x0} ${by-14}H${X}M${x0} ${by-19}v10M${X} ${by-19}v10" stroke="${L}" stroke-width="1.4"/>`+lab((x0+X)/2,by+6,T('h',h),'middle',unk==='h');
+  const vx=base==='ladder'?X+48:base==='ramp'?X+58:base==='tv'?X+14:X+12;
+  s+=lab(vx,(Y+y0)/2+6,T('v',v),'start',unk==='v');
+  const mx=(x0+X)/2,my=(Y+y0)/2;
+  s+=lab(mx-12,my-12,T('c',c),'end',unk==='c');
+  return s+'</svg>';
+}
+function sol(j){
+  const {h,v,c}=j,unk=JT[j.t].unk,u=JT[j.t].u;
+  if(unk==='c')return `${h}² + ${v}² = ${h*h} + ${v*v} = ${c*c} = ${c}² → <b>${c}${u}</b>`;
+  const kn=unk==='v'?h:v,ans=unk==='v'?v:h;
+  return `□² = ${c}² − ${kn}² = ${c*c} − ${kn*kn} = ${ans*ans} = ${ans}² → <b>${ans}${u}</b>`;
+}
+function startTrip(){
+  const j1={t:'ladder',h:6,v:8,c:10},j2={t:'ladderv',h:5,v:12,c:13};
+  const cat=svgA('cat','#ffd0e0','normal',false,'helmet'),dog=svgA('dog','#9ad0ff','normal',false,'helmet');
+  const st=[
+    {say:`사장님, 소문이 났어! 이제 <b>출장 시공</b> 의뢰까지 들어와. 이번엔 타일 수가 아니라 <b>길이</b>를 구해야 해. 우리 비법서 기억나? <b>a² + b² = c²</b>`,act:'next'},
+    {face:cat,say:`<span class="jua">고양이 손님</span><br>${JT.ladder.txt(j1)}`,html:jobFig(j1),act:'next'},
+    {say:`사다리, 벽, 땅이 <b>직각삼각형</b>을 만들지? 사다리가 가장 긴 변(빗변)이야. 먼저 짧은 두 변을 제곱해 보자. 6² = ?`,html:jobFig(j1),act:'input',ans:36,label:'6²',unit:'',hint:'6 × 6'},
+    {say:`8² = ?`,html:jobFig(j1),act:'input',ans:64,label:'8²',unit:'',hint:'8 × 8'},
+    {say:`둘을 더하면 <b>사다리 길이의 제곱</b>이 돼. 36 + 64 = ?`,html:jobFig(j1),act:'input',ans:100,label:'6² + 8²',unit:'',hint:'36 + 64'},
+    {say:`(사다리 길이)² = 100. 제곱해서 100이 되는 수는? 공방에서 외운 제곱수를 떠올려 봐!`,html:jobFig(j1),act:'input',ans:10,label:'사다리 길이',unit:'m',hint:'□ × □ = 100이 되는 □는?'},
+    {face:svgA('cat','#ffd0e0','happy',false,'helmet'),say:`<span class="jua">고양이 손님</span><br>"10m 사다리면 딱이네요! 고마워요~"<br>제곱수를 외워 두니까 바로 나오지?`,html:jobFig({...j1,t:'ladder'}),act:'next'},
+    {face:dog,say:`<span class="jua">강아지 손님</span><br>${JT.ladderv.txt(j2)}`,html:jobFig(j2),act:'next'},
+    {say:`이번엔 가장 긴 변(사다리 ${j2.c}m)을 알고, 짧은 변 하나를 몰라. 이럴 땐 <b>빼기</b>야! (높이)² = 13² − 5². 먼저 13² = ?`,html:jobFig(j2),act:'input',ans:169,label:'13²',unit:'',hint:'13 × 13'},
+    {say:`5² = ?`,html:jobFig(j2),act:'input',ans:25,label:'5²',unit:'',hint:'5 × 5'},
+    {say:`169 − 25 = ?`,html:jobFig(j2),act:'input',ans:144,label:'13² − 5²',unit:'',hint:'169 − 25'},
+    {say:`(높이)² = 144. 제곱해서 144가 되는 수는?`,html:jobFig(j2),act:'input',ans:12,label:'높이',unit:'m',hint:'□ × □ = 144가 되는 □는?'},
+    {face:svgA('dog','#9ad0ff','happy',false,'helmet'),say:`<span class="jua">강아지 손님</span><br>"12m! 2층 지붕까지 닿겠네요!"<br>5, 12, 13도 기억해 둬. 3, 4, 5처럼 딱 떨어지는 직각삼각형이야. 이제 혼자서도 할 수 있겠지?`,act:'tripend'}
+  ];
+  G={mode:'trip',step:0,rows:[],steps:st};gRender();
+}
+
+const TPT=5;let TP={};
+function tpPlan(guided){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const small=[[3,4,5],[6,8,10]],big=[[5,12,13],[5,12,13],[8,15,17],[9,12,15],[12,16,20]];
+  const C=['ladder','park','ramp','cable','tv'],Lg=['ladderv','kite','parkh'];
+  if(guided)return [mkJob(pick(C),pick(small)),mkJob(pick(Lg),pick(small)),mkJob(pick(C),pick(small)),mkJob(pick(C),pick(big)),mkJob(pick(Lg),pick(big))];
+  return [mkJob(pick(C),pick(small)),mkJob(pick(C),pick(small)),mkJob(pick(Lg),pick(small)),mkJob(pick(C),pick(big)),mkJob(pick(Lg),pick(big))];
+}
+function startTP(){const gd=!(S.tpSess>0);TP={i:0,earned:0,combo:0,right:0,guided:gd?2:0,plan:tpPlan(gd)};keypad($('#tpKeys'),tpPress);tpNext()}
+function tpNext(){
+  stopTimer();keyHandler=null;
+  if(TP.i>=TPT)return tpEnd();
+  const j=TP.plan[TP.i],g=GUESTS[Math.floor(Math.random()*GUESTS.length)];
+  TP.cur={j,g,ans:jobAns(j),hint:false};TP.input='';
+  $('#tpNo').textContent=TP.i+1;$('#tpCombo').textContent=TP.combo>=2?`${TP.combo} 콤보!`:'';
+  $('#tpGuest').innerHTML=svgA(g[0],g[1],'normal',false,'helmet');
+  $('#tpBub').innerHTML=`<span class="jua">${SP[g[0]].name} 손님</span><br>${JT[j.t].txt(j)}`;
+  $('#tpFig').innerHTML=jobFig(j);
+  $('#tpU').textContent=JT[j.t].u;$('#tpDisp').textContent='?';$('#tpHintBox').innerHTML='';$('#tpHint').disabled=false;
+  $('#tpPlay').hidden=false;$('#tpRes').hidden=true;
+  const sm=TP.i<TP.guided;TP.cur.sm=sm;
+  $('#tpPat').hidden=sm;$('#tpHintRow').hidden=sm;$('#tpStep').hidden=!sm;$('#tpL').textContent='구하는 길이';
+  if(sm){TP.cur.steps=tpSteps(j);TP.cur.si=0;TP.cur.log=[];tpStepRender();keyHandler=tpPress;return}
+  $('#tpReg').hidden=false;
+  TP.limit=(has('clock')?70:60)*1000;TP.t0=Date.now();keyHandler=tpPress;
+  const tick=()=>{const left=Math.max(0,TP.limit-(Date.now()-TP.t0))/1000,p=left*1000/TP.limit,bar=$('#tpBar');bar.style.width=p*100+'%';bar.style.background=p>.5?'var(--ok)':p>.25?'var(--peach)':'var(--bad)';$('#tpTip').textContent=`${Math.ceil(left)}초 · 팁 +${Math.round(left*4*(TP.cur.hint?.5:1))}원`;if(p<=0)tpJudge(true)};
+  tick();tm=setInterval(tick,100);
+}
+$('#tpHint').onclick=()=>{
+  if(!TP.cur||!tm)return;TP.cur.hint=true;$('#tpHint').disabled=true;beep('key');
+  const {j}=TP.cur,{h,v,c}=j,unk=JT[j.t].unk;
+  $('#tpHintBox').innerHTML=unk==='c'?`비법서: (구하는 길이)² = ${h}² + ${v}²`:`비법서: (구하는 길이)² = ${c}² − ${unk==='v'?h:v}²`;
+};
+function tpSteps(j){
+  const {h,v,c}=j,unk=JT[j.t].unk,u=JT[j.t].u;
+  const q0='구하는 길이(?)는 직각삼각형의 어느 변일까?',opts=['빗변 (직각의 맞은편, 가장 긴 변)','직각을 낀 변'];
+  if(unk==='c')return [
+    {k:'choice',q:q0,opts,ans:0,ok:'맞아, 빗변이야! 빗변을 구할 땐 두 변의 제곱을 <b>더해</b>.',rec:'빗변 구하기 → 더하기'},
+    {k:'in',q:`${h}² = ?`,ans:h*h,lab:`${h}²`,hint:`${h} × ${h}`,rec:`${h}² = ${h*h}`},
+    {k:'in',q:`${v}² = ?`,ans:v*v,lab:`${v}²`,hint:`${v} × ${v}`,rec:`${v}² = ${v*v}`},
+    {k:'in',q:`(빗변)² = ${h*h} + ${v*v} = ?`,ans:c*c,lab:'(빗변)²',hint:`${h*h} + ${v*v}`,rec:`(빗변)² = ${c*c}`},
+    {k:'in',q:`□ × □ = ${c*c}일 때, □는?`,ans:c,lab:'구하는 길이',unit:u,hint:'외운 제곱수를 떠올려 봐!',rec:`빗변 = ${c}${u}`}];
+  const kn=unk==='v'?h:v,an=unk==='v'?v:h;
+  return [
+    {k:'choice',q:q0,opts,ans:1,ok:'맞아, 직각을 낀 변이야! 빗변을 알고 있으니까 빗변의 제곱에서 <b>빼</b>.',rec:'짧은 변 구하기 → 빼기'},
+    {k:'in',q:`빗변 ${c}의 제곱: ${c}² = ?`,ans:c*c,lab:`${c}²`,hint:`${c} × ${c}`,rec:`${c}² = ${c*c}`},
+    {k:'in',q:`아는 변 ${kn}의 제곱: ${kn}² = ?`,ans:kn*kn,lab:`${kn}²`,hint:`${kn} × ${kn}`,rec:`${kn}² = ${kn*kn}`},
+    {k:'in',q:`(구하는 변)² = ${c*c} − ${kn*kn} = ?`,ans:an*an,lab:'(구하는 변)²',hint:`${c*c} − ${kn*kn}`,rec:`(구하는 변)² = ${an*an}`},
+    {k:'in',q:`□ × □ = ${an*an}일 때, □는?`,ans:an,lab:'구하는 길이',unit:u,hint:'외운 제곱수를 떠올려 봐!',rec:`구하는 변 = ${an}${u}`}];
+}
+function tpStepRender(msg){
+  const c=TP.cur,st=c.steps[c.si],n=c.steps.length;
+  let h=`<span class="stag">단계별 풀이 ${TP.i+1}/${TP.guided} · 시간 제한 없음 · 보상 250원</span>`;
+  h+=c.log.map((r,i)=>`<div class="done"><b>✓</b> ${i+1}단계: ${r}</div>`).join('');
+  h+=`<div class="now">${c.si+1}단계. ${st.q}</div>`;
+  if(msg)h+=msg;
+  if(st.k==='choice')h+=`<div class="choices">${st.opts.map((o,i)=>`<button class="btn ghost" data-sc="${i}" style="font-size:17px">${o}</button>`).join('')}</div>`;
+  $('#tpStep').innerHTML=h;$('#tpReg').hidden=st.k==='choice';
+  if(st.k==='in'){$('#tpL').textContent=st.lab;$('#tpU').textContent=st.unit||'';TP.input='';$('#tpDisp').textContent='?'}
+}
+$('#tpStep').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sc]');if(!b||!TP.cur||!TP.cur.sm)return;
+  const c=TP.cur,st=c.steps[c.si];
+  if(+b.dataset.sc===st.ans){beep('ok');c.log.push(st.rec);c.si++;tpStepRender(`<div class="ok">${st.ok}</div>`)}
+  else{beep('bad');tpStepRender(`<div class="err">다시 봐! 그림에서 직각 표시(ㄴ)의 맞은편에 있는 변이 빗변이야. 물음표가 그 변에 있니?</div>`)}
+});
+function tpStepKey(k){
+  const c=TP.cur,st=c.steps[c.si];if(st.k!=='in')return;
+  if(k==='←'){TP.input=TP.input.slice(0,-1);beep('del')}
+  else if(k==='확인'){
+    if(!TP.input)return;
+    if(Number(TP.input)===st.ans){beep('ok');c.log.push(st.rec);c.si++;
+      if(c.si>=c.steps.length){TP.input=String(c.ans);tpJudge(false);return}
+      tpStepRender();return}
+    beep('bad');TP.input='';tpStepRender(`<div class="err">앗, 다시! 힌트: ${st.hint}</div>`);const d=$('#tpDisp');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400);return}
+  else if(TP.input.length<3){TP.input+=k;beep('key')}
+  $('#tpDisp').textContent=TP.input||'?';
+}
+function tpPress(k){
+  if(TP.cur&&TP.cur.sm)return tpStepKey(k);
+  if(!TP.cur||!tm)return;
+  if(k==='←'){TP.input=TP.input.slice(0,-1);beep('del')}
+  else if(k==='확인'){if(TP.input)tpJudge(false);return}
+  else if(TP.input.length<3){TP.input+=k;beep('key')}
+  $('#tpDisp').textContent=TP.input||'?';
+}
+function tpJudge(timeout){
+  stopTimer();keyHandler=null;
+  const c=TP.cur,ok=!timeout&&Number(TP.input)===c.ans,left=c.sm?0:Math.max(0,TP.limit-(Date.now()-TP.t0))/1000;
+  let pay=0,html;
+  const done={...c.j};
+  if(ok){TP.combo++;TP.right++;pay=c.sm?250:Math.round((150+Math.round(left*4*(c.hint?.5:1)))*(1+Math.min(TP.combo-1,5)*.1));TP.earned+=pay;
+    html=`<div class="result good"><div class="who">${svgA(c.g[0],c.g[1],'happy',false,'helmet')}</div><h3>출장 시공 완료!</h3><p style="margin:0">${sol(c.j)}</p><div class="gfig" style="width:100%">${jobFig(done)}</div><button class="btn" id="tpN">${TP.i+1>=TPT?'영업 마감':'다음 의뢰'} (+${pay}원 받기)</button></div>`;beep('ok')}
+  else{TP.combo=0;html=`<div class="result bad"><div class="who">${svgA(c.g[0],c.g[1],'sad',false,'helmet')}</div><h3>${timeout?'손님이 기다리다 갔어요':'앗, 길이가 안 맞아요'}</h3><p style="margin:0">${sol(c.j)}</p><div class="gfig" style="width:100%">${jobFig(done)}</div><button class="btn" id="tpN">${TP.i+1>=TPT?'영업 마감':'다음 의뢰'}</button></div>`;beep('bad')}
+  TP.i++;$('#tpPlay').hidden=true;const r=$('#tpRes');r.innerHTML=html;r.hidden=false;
+  const nb=$('#tpN');nb.focus();nb.onclick=()=>{nb.disabled=true;if(pay){addMoney(pay,nb);save()}setTimeout(tpNext,pay?450:0)};
+}
+function tpEnd(){
+  S.tpSess=(S.tpSess||0)+1;save();
+  $('#tpPlay').hidden=true;const r=$('#tpRes');r.hidden=false;
+  r.innerHTML=`<div class="summary"><div style="width:110px">${meSVG()}</div><h3 class="jua" style="font-size:28px">출장 영업 끝!</h3><div class="big">+${TP.earned.toLocaleString()}원</div><p style="margin:0">${TPT}건 중 ${TP.right}건 성공</p><div class="row" style="justify-content:center"><button class="btn" id="tpA">한 번 더</button><button class="btn ghost" data-go="home">가게로</button></div></div>`;
+  beep('fever');$('#tpA').onclick=startTP;
+}
+
+if(S.name)$('#nameIn').value=S.name;
+soundUI();hud();show(!S.name?'start':S.tut?'home':'intro');
+}
+</script>
+</body>
+</html>
